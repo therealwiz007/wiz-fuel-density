@@ -160,10 +160,9 @@ final class UpdateUi {
 
     private int systemBottom(WindowInsets in) {
         if (in == null) return 0;
-        if (Build.VERSION.SDK_INT >= 30) {
-            return in.getInsets(WindowInsets.Type.navigationBars() | WindowInsets.Type.ime()).bottom;
-        }
-        return in.getSystemWindowInsetBottom();
+        androidx.core.view.WindowInsetsCompat c = androidx.core.view.WindowInsetsCompat.toWindowInsetsCompat(in);
+        return c.getInsets(androidx.core.view.WindowInsetsCompat.Type.navigationBars()
+                | androidx.core.view.WindowInsetsCompat.Type.ime()).bottom;
     }
 
     private boolean motionOn() {

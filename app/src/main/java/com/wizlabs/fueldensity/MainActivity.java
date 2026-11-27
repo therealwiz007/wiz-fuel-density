@@ -14,7 +14,11 @@ import android.content.res.Configuration;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.view.View;
-import android.view.WindowInsets;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -70,21 +74,14 @@ public class MainActivity extends Activity {
         setContentView(root);
 
         // Keep content clear of the status and navigation bars (edge-to-edge on Android 15+).
-        root.setOnApplyWindowInsetsListener((v, insets) -> {
-            if (android.os.Build.VERSION.SDK_INT >= 30) {
-                android.graphics.Insets i = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.ime());
-                imeBottom = insets.getInsets(WindowInsets.Type.ime()).bottom;
-                v.setPadding(i.left, i.top, i.right, i.bottom);
-                syncAdVisibility();
-                return WindowInsets.CONSUMED;
-            }
-            v.setPadding(insets.getSystemWindowInsetLeft(), insets.getSystemWindowInsetTop(),
-                    insets.getSystemWindowInsetRight(), insets.getSystemWindowInsetBottom());
-            // Before API 30 the IME is part of the bottom inset; anything well above a nav bar is the keyboard.
-            imeBottom = insets.getSystemWindowInsetBottom() > Math.round(100 * getResources().getDisplayMetrics().density)
-                    ? insets.getSystemWindowInsetBottom() : 0;
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+        ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
+            Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+            imeBottom = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom;
+            int bottom = Math.max(bars.bottom, imeBottom);
+            v.setPadding(bars.left, bars.top, bars.right, bottom);
             syncAdVisibility();
-            return insets.consumeSystemWindowInsets();
+            return WindowInsetsCompat.CONSUMED;
         });
 
         WebSettings s = web.getSettings();
@@ -234,11 +231,9 @@ public class MainActivity extends Activity {
         web.setBackgroundColor(bg);
         if (adContainer != null) adContainer.setBackgroundColor(bg);
         getWindow().getDecorView().setBackgroundColor(bg);
-        View d = getWindow().getDecorView();
-        int flags = d.getSystemUiVisibility();
-        if (dark) flags &= ~(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
-        else flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
-        d.setSystemUiVisibility(flags);
+        WindowInsetsControllerCompat c = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+        c.setAppearanceLightStatusBars(!dark);
+        c.setAppearanceLightNavigationBars(!dark);
     }
 
     @Override public void onConfigurationChanged(Configuration c) {

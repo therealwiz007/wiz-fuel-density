@@ -18,8 +18,8 @@ android {
         applicationId = "com.wizlabs.fueldensity"
         minSdk = 26
         targetSdk = 36
-        versionCode = 9
-        versionName = "1.6"
+        versionCode = 10
+        versionName = "1.7"
         buildConfigField("boolean", "WIZ_ADS_ENABLED", "$wizAdsEnabled")
     }
 
@@ -60,6 +60,8 @@ android {
 }
 
 dependencies {
+    implementation("androidx.core:core:1.15.0")
+    implementation("androidx.fragment:fragment:1.8.9")
     implementation("com.google.android.play:app-update:2.1.0")
     implementation("com.google.android.play:review:2.0.2")
     implementation("com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.7.0")
