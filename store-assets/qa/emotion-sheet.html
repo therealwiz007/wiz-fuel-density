@@ -1,0 +1,802 @@
+<!doctype html><meta charset=utf-8><style>/* Wiz Fuel Density 2.0 · "Forecourt Green". Tokens from the handoff §10; motion from the WizMotion kit. */
+@font-face{font-family:"Inter";src:url("../../app/src/main/assets/fonts/inter.woff2") format("woff2");font-weight:100 900;font-display:swap}
+:root{
+  --bg:#F3F7F5;--surface:#FFFFFF;--field:#E8F0EC;--line:#D6E3DD;--accent:#E0A000;--accent-ink:#1A1200;--green:#0F6B4F;
+  --ink:#0F1A17;--ink-2:#4D5F58;--ink-3:#5F716A;--warn:#B45309;--bad:#C62828;--good:#0F6B4F;--mercury:#E4572E;
+  --ms:#E8780C;--ms-soft:#FFE8D1;--hsd:#1D4ED8;--hsd-soft:#DBE7FF;--accent-soft:#FFF1C9;--prod-soft:var(--field);
+  --glass:rgba(15,26,23,.30);--glass-bg:rgba(15,107,79,.05);--float:#FFFFFF;--flo-glass:rgba(255,255,255,.92);
+  --shadow:0 1px 2px rgba(15,26,23,.05),0 8px 24px rgba(15,107,79,.07);
+  --radius:22px;--font:Inter,Roboto,-apple-system,"Segoe UI","Noto Sans Devanagari",system-ui,sans-serif;
+  --mono:"Roboto Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  --ease:cubic-bezier(.2,0,0,1);--spring:cubic-bezier(.34,1.56,.64,1);color-scheme:light;
+  --prod:var(--accent);
+}
+:root[data-prod="ms"]{--prod:var(--ms);--prod-soft:var(--ms-soft)}
+:root[data-prod="hsd"]{--prod:var(--hsd);--prod-soft:var(--hsd-soft)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0B1A17;--surface:#10211F;--field:#173029;--line:#22403A;--accent:#FFB300;--green:#2ECC8F;--ink:#ECF5F1;--ink-2:#9DB3AA;--ink-3:#86A096;
+  --warn:#FBBF24;--bad:#F87171;--good:#2ECC8F;--mercury:#FF7A50;--ms:#FFA94D;--ms-soft:#3A2410;--hsd:#60A5FA;--hsd-soft:#122544;--accent-soft:#33290A;
+  --glass:rgba(255,255,255,.26);--glass-bg:rgba(46,204,143,.05);--float:#DDEFE8;--flo-glass:rgba(221,239,232,.95);--shadow:none;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0B1A17;--surface:#10211F;--field:#173029;--line:#22403A;--accent:#FFB300;--green:#2ECC8F;--ink:#ECF5F1;--ink-2:#9DB3AA;--ink-3:#86A096;
+  --warn:#FBBF24;--bad:#F87171;--good:#2ECC8F;--mercury:#FF7A50;--ms:#FFA94D;--ms-soft:#3A2410;--hsd:#60A5FA;--hsd-soft:#122544;--accent-soft:#33290A;
+  --glass:rgba(255,255,255,.26);--glass-bg:rgba(46,204,143,.05);--float:#DDEFE8;--flo-glass:rgba(221,239,232,.95);--shadow:none;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;-webkit-text-size-adjust:100%;overscroll-behavior:none}
+body{background:var(--bg);color:var(--ink);font:15px/22px var(--font);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;transition:background-color .3s,color .3s;
+  padding:calc(env(safe-area-inset-top) + 6px) max(16px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 24px) max(16px,env(safe-area-inset-left))}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+.app{max-width:440px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.col{display:flex;flex-direction:column;gap:12px;min-width:0}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* Entrance: spring rise, 45 ms stagger. Start-up only. */
+@keyframes rise{from{opacity:0;transform:translateY(20px)}}
+.app [style*="--i"]{animation:rise .46s var(--ease) backwards;animation-delay:calc(var(--i,0) * 45ms)}
+.press{transition:transform .38s var(--spring),background-color .2s,opacity .2s,color .2s}
+.press:active:not(:disabled){transform:scale(.96);transition-duration:.09s}
+
+/* Header */
+.bar{display:flex;align-items:center;gap:10px;padding:2px 0}
+.title{flex:1;min-width:0}
+.title h1{margin:0;font-size:20px;line-height:24px;font-weight:500;letter-spacing:-.02em;color:var(--ink)}
+.title h1 b{font-weight:700;color:var(--green)}
+.title p{margin:1px 0 0;font-size:13px;line-height:18px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ghost{width:48px;height:48px;border-radius:14px;border:0;background:transparent;color:var(--ink-2);display:grid;place-items:center;position:relative}
+.ghost:active{background:var(--field)}
+#theme svg{transition:transform .5s var(--spring),opacity .25s}
+#theme .sun{position:absolute;opacity:0;transform:rotate(-90deg) scale(.5)}
+.is-dark #theme .sun{opacity:1;transform:none}
+.is-dark #theme .moon{opacity:0;transform:rotate(90deg) scale(.5)}
+.menu-wrap{position:relative}
+.menu{position:absolute;right:0;top:50px;z-index:20;min-width:230px;padding:6px;border:1px solid var(--line);border-radius:18px;background:var(--surface);
+  box-shadow:0 16px 40px rgba(0,0,0,.2);display:flex;flex-direction:column;visibility:hidden;opacity:0;transform:scale(.92) translateY(-6px);transform-origin:top right;
+  transition:opacity .2s,transform .2s var(--ease),visibility 0s .2s}
+.menu.open{visibility:visible;opacity:1;transform:none;transition:opacity .2s,transform .32s var(--ease),visibility 0s}
+.menu button,.menu a{display:flex;align-items:center;gap:12px;min-height:48px;border:0;background:none;text-align:left;text-decoration:none;padding:10px 12px;border-radius:12px;font-size:14px;color:var(--ink)}
+.menu button:active,.menu a:active{background:var(--field)}
+.menu [hidden]{display:none}
+.menu svg.i{width:18px;height:18px;color:var(--ink-2)}
+.menu .about{padding:10px 12px;font-size:12px;line-height:18px;color:var(--ink-3);border-top:1px solid var(--line);margin-top:4px}
+.menu .about b{color:var(--ink-2)}
+
+/* Flo (mascot). Decorative; the line below it is real text. Bob/act/pose live on HTML wrappers so they stay on the compositor. */
+.flo{width:60px;height:60px;flex:none;will-change:transform;animation:floBob 3.2s ease-in-out infinite;cursor:pointer;touch-action:manipulation}
+.flo-act,.flo-pose{width:100%;height:100%;transform-origin:50% 88%}
+.flo-pose{transition:transform .22s var(--ease)}
+.flo svg{display:block;width:100%;height:100%;overflow:visible}
+@keyframes floBob{0%,100%{transform:translateY(-1.5px) scale(1)}50%{transform:translateY(1.5px) scale(1.015)}}
+@keyframes aBounce{0%{transform:none}35%{transform:translateY(-7px) scale(.97,1.05)}70%{transform:translateY(0) scale(1.05,.95)}100%{transform:none}}
+@keyframes aTilt{0%,100%{transform:none}40%{transform:rotate(-9deg)}75%{transform:rotate(4deg)}}
+@keyframes aGiggle{0%,100%{transform:none}20%{transform:scale(1.08,.9)}40%{transform:scale(.94,1.08) rotate(-4deg)}60%{transform:scale(1.06,.93) rotate(4deg)}80%{transform:scale(.98,1.03)}}
+@keyframes aWave{0%,100%{transform:none}25%{transform:rotate(-12deg) translateY(-3px)}50%{transform:rotate(10deg) translateY(-3px)}75%{transform:rotate(-6deg)}}
+@keyframes aPop{0%{transform:scale(.9)}60%{transform:scale(1.14)}100%{transform:none}}
+.flo-act[data-a="bounce"]{animation:aBounce .3s var(--ease)}
+.flo-act[data-a="tilt"]{animation:aTilt .24s var(--ease)}
+.flo-act[data-a="giggle"]{animation:aGiggle .5s var(--ease)}
+.flo-act[data-a="wink"]{animation:aTilt .4s var(--ease)}
+.flo-act[data-a="wave"]{animation:aWave .6s var(--ease)}
+.flo-act[data-a="pop"]{animation:aPop .12s var(--ease)}
+.flo [class*="ey-"],.flo [class*="br-"],.flo [class*="mo-"],.flo [class*="x-"]{opacity:0;transition:opacity .2s}
+.flo .fl-glass{fill:var(--flo-glass);stroke:#2ECC8F;stroke-width:3}
+.flo .fl-fuel{fill:var(--prod);transition:fill .24s}
+.flo .fl-fuelwave{fill:rgba(255,255,255,.35)}
+.flo .fl-ticks{stroke:#0F6B4F;stroke-width:1.6;stroke-linecap:round;fill:none}
+.flo .ink{fill:#0F1A17}
+.flo .ink-s{fill:none;stroke:#0F1A17;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.flo .bub{fill:rgba(255,255,255,.6)}
+.flo .shine{fill:rgba(255,255,255,.75)}
+.flo .look{transition:transform .25s var(--ease)}
+.flo .ey-open .lid,.flo .ey-wide .lid{transform-box:fill-box;transform-origin:center;transition:transform .09s}
+.flo.blink .ey-open .lid{transform:scaleY(.1)}
+.flo.blink-r .ey-open .lid.r{transform:scaleY(.1)}
+.flo .x-blush ellipse{fill:#FF8FA3;opacity:.5}
+.flo .x-sparkle path{fill:#FFD54F}
+.flo .x-sweat path,.flo .x-tear path{fill:#7DD3FC;stroke:#0284C7;stroke-width:.8}
+.flo .x-zz text,.flo .x-q text,.flo .x-bang text{font:800 14px var(--font);fill:var(--green)}
+.flo .x-dots circle{fill:var(--green)}
+.flo[data-e="neutral"] .ey-open,.flo[data-e="neutral"] .mo-small,
+.flo[data-e="happy"] .ey-arc,.flo[data-e="happy"] .mo-smile,.flo[data-e="happy"] .x-blush,
+.flo[data-e="excited"] .ey-wide,.flo[data-e="excited"] .br-raised,.flo[data-e="excited"] .mo-grin,.flo[data-e="excited"] .x-sparkle,
+.flo[data-e="proud"] .ey-arc,.flo[data-e="proud"] .br-raised,.flo[data-e="proud"] .mo-smile,.flo[data-e="proud"] .x-blush,.flo[data-e="proud"] .x-sparkle,
+.flo[data-e="curious"] .ey-open,.flo[data-e="curious"] .br-furrow,.flo[data-e="curious"] .mo-small,.flo[data-e="curious"] .x-q,
+.flo[data-e="thinking"] .ey-narrow,.flo[data-e="thinking"] .br-furrow,.flo[data-e="thinking"] .mo-flat,.flo[data-e="thinking"] .x-dots,
+.flo[data-e="surprised"] .ey-wide,.flo[data-e="surprised"] .br-raised,.flo[data-e="surprised"] .mo-o,.flo[data-e="surprised"] .x-bang,
+.flo[data-e="worried"] .ey-open,.flo[data-e="worried"] .br-worried,.flo[data-e="worried"] .mo-wobbly,.flo[data-e="worried"] .x-sweat,
+.flo[data-e="sad"] .ey-open,.flo[data-e="sad"] .br-worried,.flo[data-e="sad"] .mo-frown,.flo[data-e="sad"] .x-tear,
+.flo[data-e="sleepy"] .ey-closed,.flo[data-e="sleepy"] .br-low,.flo[data-e="sleepy"] .mo-flat,.flo[data-e="sleepy"] .x-zz{opacity:1}
+.flo[data-e="happy"] .flo-pose{transform:translateY(-1px)}
+.flo[data-e="excited"] .flo-pose{transform:translateY(-3px) scale(1.04)}
+.flo[data-e="proud"] .flo-pose{transform:rotate(-3deg) translateY(-2px) scale(1.03)}
+.flo[data-e="curious"] .flo-pose{transform:rotate(7deg)}
+.flo[data-e="thinking"] .flo-pose{transform:rotate(-7deg)}
+.flo[data-e="surprised"] .flo-pose{transform:scale(1.07)}
+.flo[data-e="worried"] .flo-pose{transform:rotate(-4deg) scale(.98)}
+.flo[data-e="sad"] .flo-pose{transform:translateY(3px) scaleY(.95)}
+.flo[data-e="sleepy"] .flo-pose{transform:translateY(4px) rotate(6deg) scaleY(.97)}
+.flo.paused,.still .flo{animation:none}
+.flo.paused .flo-act,.still .flo .flo-act{animation:none}
+.bubble{display:flex;align-items:center;gap:8px;margin:-2px 0 0 4px;padding:8px 8px 8px 14px;border:1px solid var(--line);border-radius:16px;background:var(--surface);font-size:14px;line-height:20px;color:var(--ink);
+  position:relative;transition:opacity .2s,transform .32s var(--ease);box-shadow:var(--shadow)}
+.bubble::before{content:"";position:absolute;left:22px;top:-6px;width:10px;height:10px;background:var(--surface);border-left:1px solid var(--line);border-top:1px solid var(--line);transform:rotate(45deg)}
+.bubble[hidden]{display:none}
+.bubble.gone{opacity:0;transform:translateY(-4px)}
+.bubble span{flex:1;min-width:0}
+.bubble .x{width:48px;height:36px;border:0;background:none;border-radius:10px;color:var(--ink-3);display:grid;place-items:center;margin:-6px -2px -6px 0}
+.bubble .x:active{background:var(--field)}
+
+/* Cards */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);transition:background-color .3s,border-color .3s}
+
+/* Inputs */
+.inputs{padding:6px}
+.field{display:block;padding:12px 14px;border-radius:16px;transition:background .2s;position:relative}
+.field::after{content:"";position:absolute;left:14px;right:14px;bottom:6px;height:3px;border-radius:2px;background:var(--prod);transform:scaleX(0);transform-origin:left;transition:transform .32s var(--ease),background-color .24s}
+.field:focus-within{background:var(--field)}
+.field:focus-within::after{transform:scaleX(1)}
+.field+.field{border-top:1px solid var(--line);border-top-left-radius:0;border-top-right-radius:0}
+.field:focus-within+.field,.field+.field:focus-within{border-top-color:transparent}
+.f-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.f-top label{font-size:13px;line-height:18px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-2)}
+.f-top .range{font-size:12px;color:var(--ink-3);font-family:var(--mono);transition:color .2s}
+.f-row{display:flex;align-items:baseline;gap:8px;margin-top:4px}
+.f-row input{flex:1;min-width:0;border:0;background:transparent;outline:none;padding:0;height:48px;font-size:34px;line-height:40px;font-weight:600;letter-spacing:-.03em;caret-color:var(--prod)}
+.f-row input::placeholder{color:var(--ink-3);opacity:.55;font-weight:500}
+.f-row .unit{font-size:16px;font-weight:500;color:var(--ink-3)}
+.field.invalid .range{color:var(--bad);font-weight:600}
+.field.invalid input{color:var(--bad)}
+.field.invalid::after{background:var(--bad)}
+@keyframes nudge{0%,100%{transform:none}25%{transform:translateX(-4px)}60%{transform:translateX(3px)}}
+.field.invalid .f-row{animation:nudge .32s ease-out}
+.ch-toggle{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;margin:0;padding:0 14px;border:0;border-top:1px solid var(--line);border-radius:0 0 16px 16px;background:none;text-align:left;font-size:14px;font-weight:600;color:var(--ink-2)}
+.ch-toggle svg.i{width:18px;height:18px;transition:transform .32s var(--ease)}
+.ch-toggle[aria-expanded="true"] svg.i{transform:rotate(45deg)}
+.ch-toggle:active{background:var(--field)}
+.ch-field{border-top:1px solid var(--line);border-radius:0}
+.ch-field[hidden]{display:none}
+.ch-field .f-row input{font-size:28px}
+
+/* Primary action */
+.primary{height:56px;border:0;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-size:17px;font-weight:700;letter-spacing:-.01em;
+  display:flex;align-items:center;justify-content:center;gap:8px;position:relative;overflow:hidden;box-shadow:0 6px 18px rgba(224,160,0,.28)}
+.primary:disabled{opacity:.38;cursor:default;box-shadow:none}
+.primary::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.5) 50%,transparent 70%);transform:translateX(-120%);pointer-events:none}
+.primary.ready::after{animation:sheen .9s var(--ease)}
+@keyframes sheen{to{transform:translateX(120%)}}
+
+/* Result */
+.result{padding:16px 16px 14px;position:relative;overflow:hidden}
+.result::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:4px;border-radius:0 4px 4px 0;background:var(--prod);transition:background-color .24s}
+.r-top{display:grid;grid-template-columns:108px 1fr;gap:14px;align-items:center}
+.r-label{font-size:13px;line-height:18px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-2)}
+.r-value{display:flex;align-items:baseline;gap:6px;margin:6px 0 2px;transform-origin:left center}
+.r-value .num{font-size:clamp(44px,13.5vw,56px);line-height:1;font-weight:800;letter-spacing:-.045em;transition:color .25s,opacity .25s}
+.r-value .u{font-size:15px;color:var(--ink-3);font-weight:500}
+.r-sub{font-family:var(--mono);font-size:12px;color:var(--ink-3);min-height:16px}
+.result.empty .num{color:var(--ink-3);opacity:.45}
+.r-meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;min-height:28px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:4px 10px;border-radius:999px;background:var(--field);font-size:13px;line-height:18px;color:var(--ink-2);animation:chipIn .28s var(--ease) both}
+.chip:nth-child(2){animation-delay:.06s}
+.chip:nth-child(3){animation-delay:.12s}
+@keyframes chipIn{from{opacity:0;transform:translateY(5px)}}
+.chip b{color:var(--ink);font-weight:600;font-family:var(--mono)}
+.chip.warn{background:var(--accent-soft);color:var(--ink);box-shadow:inset 0 0 0 1px var(--warn)}
+.chip.err{color:var(--bad)}
+.chip.prod{background:var(--prod-soft);color:var(--ink);font-weight:700;box-shadow:inset 0 0 0 1.5px var(--prod)}
+.chip.prod i{width:8px;height:8px;border-radius:50%;background:var(--prod);flex:none}
+.chip.ok{background:var(--field);box-shadow:inset 0 0 0 1px var(--green);color:var(--ink)}
+.challan{margin-top:12px;padding:10px 12px;border-radius:14px;background:var(--field);font-size:13px;line-height:19px;color:var(--ink-2)}
+.challan[hidden]{display:none}
+.challan b{font-family:var(--mono);color:var(--ink)}
+.challan .hint{display:block;color:var(--ink-3);font-size:12px;line-height:17px;margin-top:2px}
+.challan.bad{box-shadow:inset 0 0 0 1px var(--warn);background:var(--accent-soft)}
+.challan.good{box-shadow:inset 0 0 0 1px var(--green)}
+.actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:14px}
+.act{height:48px;border-radius:14px;border:1px solid var(--line);background:transparent;display:flex;align-items:center;justify-content:center;gap:7px;font-size:14px;font-weight:600;color:var(--ink)}
+.act:active:not(:disabled){background:var(--field)}
+.act:disabled{opacity:.38;cursor:default}
+.act.strong{background:var(--green);color:var(--bg);border-color:var(--green)}
+.act svg.i{width:18px;height:18px}
+.act .ok{display:none;color:var(--good)}
+.act.done .ok{display:block;animation:popIn .4s var(--spring)}
+.act.done .ic{display:none}
+@keyframes popIn{from{transform:scale(0) rotate(-30deg);opacity:0}}
+@keyframes pop{0%{transform:scale(.94) translateY(3px)}55%{transform:scale(1.03)}100%{transform:none}}
+.r-value.pop{animation:pop .36s var(--ease)}
+
+/* Hydrometer hero. Fuel colour follows the density code (--prod). Only transforms/opacity animate. */
+.hero{position:relative;width:108px;height:168px;--fuel:var(--prod);--fy:0px;--m:.39}
+.jar{position:absolute;left:4px;top:34px;width:70px;height:132px;border:1.5px solid var(--glass);border-top:0;border-radius:4px 4px 18px 18px;background:var(--glass-bg)}
+.jar::before{content:"";position:absolute;left:-6px;right:-6px;top:-1px;height:2px;border-radius:2px;background:var(--glass)}
+.liquid{position:absolute;left:0;right:0;top:30px;bottom:0;border-radius:0 0 16px 16px;background-color:var(--fuel);opacity:.82;overflow:hidden;transition:background-color .24s}
+.liquid::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(0,0,0,.14))}
+.wave{position:absolute;left:0;top:-5px;width:140px;height:10px;will-change:transform;animation:wave 5.5s linear infinite}
+.wave svg{display:block;width:140px;height:10px}
+@keyframes wave{to{transform:translateX(-70px)}}
+.bubs span{position:absolute;bottom:4px;width:4px;height:4px;border-radius:50%;background:rgba(255,255,255,.75);opacity:0;will-change:transform,opacity;animation:bub 4.8s linear infinite}
+.bubs .b2{left:52px;width:3px;height:3px;animation-duration:6.4s;animation-delay:-2.1s}
+.bubs .b3{left:58px;animation-duration:7.6s;animation-delay:-4.6s}
+.bubs .b1{left:12px}
+@keyframes bub{0%{transform:translateY(0);opacity:0}15%{opacity:.85}80%{opacity:.6}100%{transform:translateY(-92px);opacity:0}}
+.float{position:absolute;left:24px;top:0;width:22px;height:104px;will-change:transform;transform:translateY(var(--fy));transition:transform 1s var(--spring)}
+.float .bob{width:22px;height:104px;will-change:transform;animation:bob 3.4s ease-in-out infinite}
+.float svg{display:block;width:22px;height:104px;overflow:visible}
+.float .fbulb{fill:var(--prod);transition:fill .24s;opacity:.95}
+@keyframes bob{0%,100%{transform:translateY(-1.2px)}50%{transform:translateY(1.4px)}}
+.surface{position:absolute;left:0;right:0;top:30px;height:1px;background:rgba(255,255,255,.7)}
+.streak{position:absolute;left:7px;top:10px;width:3px;height:96px;border-radius:3px;background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0));pointer-events:none}
+.ring{position:absolute;left:15px;top:25px;width:40px;height:10px;border-radius:50%;border:1.5px solid rgba(255,255,255,.9);opacity:0;pointer-events:none}
+.ring.go{animation:ring .7s var(--ease)}
+@keyframes ring{0%{transform:scale(.3);opacity:.95}100%{transform:scale(1.5);opacity:0}}
+.notch{position:absolute;left:66px;top:60px;width:10px;height:8px;color:var(--prod);transition:color .24s}
+.thermo{position:absolute;left:84px;top:22px;width:14px;height:146px}
+.tube{position:absolute;left:3px;top:0;width:8px;height:128px;border:1.5px solid var(--glass);border-bottom:0;border-radius:6px 6px 0 0;background:var(--glass-bg)}
+.bulb{position:absolute;left:-1px;top:124px;width:16px;height:16px;border-radius:50%;background:var(--mercury);box-shadow:0 0 0 1.5px var(--glass)}
+.merc{position:absolute;left:5.5px;bottom:20px;width:3px;height:116px;border-radius:2px;background:var(--mercury);transform-origin:bottom;will-change:transform;transform:scaleY(var(--m));transition:transform .9s var(--ease)}
+.ticks{position:absolute;left:-6px;top:6px;width:6px;height:116px;background:repeating-linear-gradient(180deg,var(--glass) 0 1px,transparent 1px 12.9px)}
+.t15{position:absolute;left:-8px;top:96px;display:flex;align-items:center;gap:2px;font:700 8px/1 var(--mono);color:var(--ink-3);transition:color .3s}
+.t15 i{display:block;width:8px;height:2px;border-radius:1px;background:currentColor}
+.t15 span{position:absolute;left:24px}
+.hero.done .t15{color:var(--green)}
+.hero.paused *,.hero.calm *,.still .hero *{animation-play-state:paused!important}
+.still .wave,.still .bubs span,.still .bob{animation:none!important}
+
+/* Log */
+.log{padding:6px 0}
+.log-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 8px 4px 16px;min-height:52px}
+.log-head h2{margin:0;font-size:16px;line-height:22px;font-weight:700;letter-spacing:-.01em}
+.log-head h2 #log-count{color:var(--ink-3);font-weight:500;margin-left:6px;font-family:var(--mono);font-size:13px}
+.link{min-height:48px;border:0;background:none;padding:0 10px;border-radius:12px;font-size:13px;font-weight:600;color:var(--ink-2)}
+.link[hidden]{display:none}
+.link.armed{color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}
+.filter{display:flex;gap:6px;padding:0 16px 6px}
+.filter[hidden]{display:none}
+.filter button{min-height:40px;min-width:56px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:transparent;font-size:13px;font-weight:600;color:var(--ink-2)}
+.filter button[aria-pressed="true"]{background:var(--field);color:var(--ink);border-color:var(--ink-3)}
+.filter button[data-f="MS"][aria-pressed="true"]{background:var(--ms-soft);border-color:var(--ms)}
+.filter button[data-f="HSD"][aria-pressed="true"]{background:var(--hsd-soft);border-color:var(--hsd)}
+.day-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 16px 0;padding-top:6px;font-size:12px;line-height:18px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-3)}
+.day-head h3{margin:0;font:inherit}
+.day-head .link{min-height:44px;padding:0 6px;font-size:12px;text-transform:none;letter-spacing:0;display:inline-flex;align-items:center;gap:6px}
+.day-head .link svg.i{width:16px;height:16px}
+.rows{list-style:none;margin:0;padding:0}
+.rows li{display:flex;align-items:center;border-top:1px solid var(--line);margin:0 16px;transition:opacity .18s,transform .2s var(--ease)}
+.rows li:first-child{border-top:0}
+.rows li.new{animation:rowIn .42s var(--ease)}
+@keyframes rowIn{from{opacity:0;transform:translateY(-10px) scale(.98)}}
+.rows li.out{opacity:0;transform:translateX(24px)}
+.reuse{flex:1;min-width:0;min-height:52px;display:flex;align-items:center;gap:10px;border:0;background:none;text-align:left;padding:8px 0;border-radius:10px}
+.reuse:active .v{color:var(--prod)}
+.reuse .dot{width:8px;height:8px;border-radius:50%;flex:none;background:var(--c,var(--accent))}
+.reuse .v{font-size:17px;font-weight:700;letter-spacing:-.01em;min-width:56px;transition:color .15s}
+.reuse .pc{font-size:11px;line-height:16px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--pc-soft,var(--field));color:var(--ink);box-shadow:inset 0 0 0 1px var(--c,var(--line))}
+.reuse .in{flex:1;min-width:0;font-size:12px;font-family:var(--mono);color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reuse .t{font-size:12px;color:var(--ink-3);white-space:nowrap}
+.del{width:48px;height:48px;margin-right:-12px;border:0;background:none;border-radius:12px;color:var(--ink-3);display:grid;place-items:center}
+.del:active{background:var(--field)}
+.del svg.i{width:16px;height:16px}
+.empty-log{display:flex;align-items:center;gap:14px;padding:6px 16px 16px;font-size:13px;line-height:19px;color:var(--ink-3)}
+.empty-log[hidden]{display:none}
+.empty-log svg{flex:none;width:52px;height:52px}
+.empty-log .e-fill{transform-origin:center bottom;animation:fillUp 1.2s .5s var(--ease) both}
+@keyframes fillUp{from{transform:scaleY(0)}}
+.foot{font-size:12px;line-height:18px;color:var(--ink-3);text-align:center;padding:4px 12px 0}
+
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translate(-50%,16px) scale(.96);opacity:0;pointer-events:none;
+  display:flex;align-items:center;gap:8px;padding:10px 16px;border-radius:14px;background:var(--ink);color:var(--bg);font-size:14px;font-weight:600;transition:opacity .2s,transform .3s var(--spring);z-index:50;
+  max-width:calc(100vw - 32px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.toast svg.i{width:18px;height:18px;color:var(--accent);stroke-width:2.4;animation:popIn .4s .05s var(--spring) both}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+button:focus-visible,a:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+
+/* Landscape on a phone/tablet: hero+form on one side, result+log on the other */
+@media (orientation:landscape) and (min-width:640px){
+  .app{max-width:920px;display:grid;grid-template-columns:1fr 1fr;column-gap:16px;align-items:start}
+  .app>.bar,.app>.bubble{grid-column:1 / -1}
+}
+@media (max-width:340px){.r-top{grid-template-columns:92px 1fr;gap:10px}.hero{transform:scale(.88);transform-origin:left center;width:96px}.f-row input{font-size:30px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+body{padding:24px;background:#F3F7F5}.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:18px;width:1000px}.cell{background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.cell .flo{width:150px;height:150px}.cell b{font-size:15px;text-transform:capitalize}
+.row2{display:flex;gap:30px;margin-top:20px;align-items:center}.row2 .flo{animation:none}</style>
+<h2 style="margin:0 0 16px">Flo · 10 emotions (MS orange shown)</h2><div class="grid" style="--prod:var(--ms)"><div class="cell"><div class="flo" data-e="neutral" style="animation:none"><div class="flo-act"><div class="flo-pose"><svg viewBox="0 0 100 100" focusable="false">
+        <defs><clipPath id="fl-clip0"><ellipse cx="50" cy="68" rx="25" ry="28"/></clipPath></defs>
+        <rect class="fl-glass" x="45.5" y="3" width="9" height="42" rx="4.5"/>
+        <path class="fl-ticks" d="M45.5 10h4M45.5 16h3M45.5 22h4M45.5 28h3M45.5 34h4M45.5 40h3"/>
+        <ellipse class="fl-glass" cx="50" cy="68" rx="25" ry="28"/>
+        <g clip-path="url(#fl-clip0)"><rect class="fl-fuel" x="20" y="78" width="60" height="30"/><path class="fl-fuelwave" d="M22 78q7-4 14 0t14 0t14 0t14 0v4H22z"/></g>
+        <circle class="bub" cx="40" cy="88" r="2"/><circle class="bub" cx="58" cy="85" r="1.5"/><circle class="bub" cx="52" cy="91" r="1.2"/>
+        <ellipse class="shine" cx="36" cy="54" rx="3" ry="6" transform="rotate(18 36 54)"/>
+        <!-- eyebrows -->
+        <g class="br-raised"><path class="ink-s" d="M36 51q5-3.5 9-1M55 50q4-2.5 9 1"/></g>
+        <g class="br-worried"><path class="ink-s" d="M36 53L45 49M55 49L64 53"/></g>
+        <g class="br-furrow"><path class="ink-s" d="M36 50L45 53M55 49q4-3 9 0"/></g>
+        <g class="br-low"><path class="ink-s" d="M37 56h8M55 56h8"/></g>
+        <!-- eyes (the .look wrapper glances) -->
+        <g class="look" id="flo-look">
+          <g class="ey-open"><g class="lid"><circle class="ink" cx="41" cy="60" r="3.3"/><circle fill="#fff" cx="42" cy="58.8" r="1"/></g><g class="lid r"><circle class="ink" cx="59" cy="60" r="3.3"/><circle fill="#fff" cx="60" cy="58.8" r="1"/></g></g>
+          <g class="ey-wide"><circle class="ink" cx="41" cy="60" r="4.8"/><circle class="ink" cx="59" cy="60" r="4.8"/><circle fill="#fff" cx="42.4" cy="58.4" r="1.5"/><circle fill="#fff" cx="60.4" cy="58.4" r="1.5"/></g>
+          <g class="ey-narrow"><ellipse class="ink" cx="41" cy="60" rx="3.6" ry="1.8"/><ellipse class="ink" cx="59" cy="60" rx="3.6" ry="1.8"/></g>
+        </g>
+        <g class="ey-arc"><path class="ink-s" d="M36.5 61.5q4.5-7 9 0M54.5 61.5q4.5-7 9 0"/></g>
+        <g class="ey-closed"><path class="ink-s" d="M36.5 60q4.5 3.5 9 0M54.5 60q4.5 3.5 9 0"/></g>
+        <!-- mouths -->
+        <path class="mo-small ink-s" d="M45 70q5 3 10 0"/>
+        <path class="mo-smile ink-s" d="M42.5 69q7.5 7 15 0"/>
+        <path class="mo-grin ink" d="M41.5 68h17q0 10-8.5 10t-8.5-10z"/>
+        <ellipse class="mo-o ink" cx="50" cy="72" rx="3.2" ry="4"/>
+        <path class="mo-flat ink-s" d="M44.5 72h11"/>
+        <path class="mo-wobbly ink-s" d="M42.5 72.5q2.5-3 5 0t5 0t5 0"/>
+        <path class="mo-frown ink-s" d="M44 74q6-5 12 0"/>
+        <!-- extras -->
+        <g class="x-blush"><ellipse cx="33.5" cy="67" rx="4.2" ry="2.8"/><ellipse cx="66.5" cy="67" rx="4.2" ry="2.8"/></g>
+        <g class="x-sparkle"><path d="M80 44l1.8 4.2 4.2 1.8-4.2 1.8L80 56l-1.8-4.2L74 50l4.2-1.8zM18 52l1.2 2.8 2.8 1.2-2.8 1.2L18 60l-1.2-2.8L14 56l2.8-1.2z"/></g>
+        <g class="x-sweat"><path d="M71 48q4 5 0 8.5t-4-3.5q0-2.5 4-5z"/></g>
+        <g class="x-tear"><path d="M35.5 65q3 4 0 7t-3.5-2.5q.5-2 3.5-4.5z"/></g>
+        <g class="x-zz"><text x="70" y="36">Z</text><text x="80" y="26" style="font-size:10px">z</text></g>
+        <g class="x-q"><text x="74" y="46">?</text></g>
+        <g class="x-bang"><text x="74" y="46">!</text></g>
+        <g class="x-dots"><circle cx="72" cy="46" r="1.8"/><circle cx="78" cy="42" r="2.2"/><circle cx="85" cy="36" r="2.8"/></g>
+      </svg></div></div></div><b>neutral</b></div><div class="cell"><div class="flo" data-e="happy" style="animation:none"><div class="flo-act"><div class="flo-pose"><svg viewBox="0 0 100 100" focusable="false">
+        <defs><clipPath id="fl-clip1"><ellipse cx="50" cy="68" rx="25" ry="28"/></clipPath></defs>
+        <rect class="fl-glass" x="45.5" y="3" width="9" height="42" rx="4.5"/>
+        <path class="fl-ticks" d="M45.5 10h4M45.5 16h3M45.5 22h4M45.5 28h3M45.5 34h4M45.5 40h3"/>
+        <ellipse class="fl-glass" cx="50" cy="68" rx="25" ry="28"/>
+        <g clip-path="url(#fl-clip1)"><rect class="fl-fuel" x="20" y="78" width="60" height="30"/><path class="fl-fuelwave" d="M22 78q7-4 14 0t14 0t14 0t14 0v4H22z"/></g>
+        <circle class="bub" cx="40" cy="88" r="2"/><circle class="bub" cx="58" cy="85" r="1.5"/><circle class="bub" cx="52" cy="91" r="1.2"/>
+        <ellipse class="shine" cx="36" cy="54" rx="3" ry="6" transform="rotate(18 36 54)"/>
+        <!-- eyebrows -->
+        <g class="br-raised"><path class="ink-s" d="M36 51q5-3.5 9-1M55 50q4-2.5 9 1"/></g>
+        <g class="br-worried"><path class="ink-s" d="M36 53L45 49M55 49L64 53"/></g>
+        <g class="br-furrow"><path class="ink-s" d="M36 50L45 53M55 49q4-3 9 0"/></g>
+        <g class="br-low"><path class="ink-s" d="M37 56h8M55 56h8"/></g>
+        <!-- eyes (the .look wrapper glances) -->
+        <g class="look" id="flo-look">
+          <g class="ey-open"><g class="lid"><circle class="ink" cx="41" cy="60" r="3.3"/><circle fill="#fff" cx="42" cy="58.8" r="1"/></g><g class="lid r"><circle class="ink" cx="59" cy="60" r="3.3"/><circle fill="#fff" cx="60" cy="58.8" r="1"/></g></g>
+          <g class="ey-wide"><circle class="ink" cx="41" cy="60" r="4.8"/><circle class="ink" cx="59" cy="60" r="4.8"/><circle fill="#fff" cx="42.4" cy="58.4" r="1.5"/><circle fill="#fff" cx="60.4" cy="58.4" r="1.5"/></g>
+          <g class="ey-narrow"><ellipse class="ink" cx="41" cy="60" rx="3.6" ry="1.8"/><ellipse class="ink" cx="59" cy="60" rx="3.6" ry="1.8"/></g>
+        </g>
+        <g class="ey-arc"><path class="ink-s" d="M36.5 61.5q4.5-7 9 0M54.5 61.5q4.5-7 9 0"/></g>
+        <g class="ey-closed"><path class="ink-s" d="M36.5 60q4.5 3.5 9 0M54.5 60q4.5 3.5 9 0"/></g>
+        <!-- mouths -->
+        <path class="mo-small ink-s" d="M45 70q5 3 10 0"/>
+        <path class="mo-smile ink-s" d="M42.5 69q7.5 7 15 0"/>
+        <path class="mo-grin ink" d="M41.5 68h17q0 10-8.5 10t-8.5-10z"/>
+        <ellipse class="mo-o ink" cx="50" cy="72" rx="3.2" ry="4"/>
+        <path class="mo-flat ink-s" d="M44.5 72h11"/>
+        <path class="mo-wobbly ink-s" d="M42.5 72.5q2.5-3 5 0t5 0t5 0"/>
+        <path class="mo-frown ink-s" d="M44 74q6-5 12 0"/>
+        <!-- extras -->
+        <g class="x-blush"><ellipse cx="33.5" cy="67" rx="4.2" ry="2.8"/><ellipse cx="66.5" cy="67" rx="4.2" ry="2.8"/></g>
+        <g class="x-sparkle"><path d="M80 44l1.8 4.2 4.2 1.8-4.2 1.8L80 56l-1.8-4.2L74 50l4.2-1.8zM18 52l1.2 2.8 2.8 1.2-2.8 1.2L18 60l-1.2-2.8L14 56l2.8-1.2z"/></g>
+        <g class="x-sweat"><path d="M71 48q4 5 0 8.5t-4-3.5q0-2.5 4-5z"/></g>
+        <g class="x-tear"><path d="M35.5 65q3 4 0 7t-3.5-2.5q.5-2 3.5-4.5z"/></g>
+        <g class="x-zz"><text x="70" y="36">Z</text><text x="80" y="26" style="font-size:10px">z</text></g>
+        <g class="x-q"><text x="74" y="46">?</text></g>
+        <g class="x-bang"><text x="74" y="46">!</text></g>
+        <g class="x-dots"><circle cx="72" cy="46" r="1.8"/><circle cx="78" cy="42" r="2.2"/><circle cx="85" cy="36" r="2.8"/></g>
+      </svg></div></div></div><b>happy</b></div><div class="cell"><div class="flo" data-e="excited" style="animation:none"><div class="flo-act"><div class="flo-pose"><svg viewBox="0 0 100 100" focusable="false">
+        <defs><clipPath id="fl-clip2"><ellipse cx="50" cy="68" rx="25" ry="28"/></clipPath></defs>
+        <rect class="fl-glass" x="45.5" y="3" width="9" height="42" rx="4.5"/>
+        <path class="fl-ticks" d="M45.5 10h4M45.5 16h3M45.5 22h4M45.5 28h3M45.5 34h4M45.5 40h3"/>
+        <ellipse class="fl-glass" cx="50" cy="68" rx="25" ry="28"/>
+        <g clip-path="url(#fl-clip2)"><rect class="fl-fuel" x="20" y="78" width="60" height="30"/><path class="fl-fuelwave" d="M22 78q7-4 14 0t14 0t14 0t14 0v4H22z"/></g>
+        <circle class="bub" cx="40" cy="88" r="2"/><circle class="bub" cx="58" cy="85" r="1.5"/><circle class="bub" cx="52" cy="91" r="1.2"/>
+        <ellipse class="shine" cx="36" cy="54" rx="3" ry="6" transform="rotate(18 36 54)"/>
+        <!-- eyebrows -->
+        <g class="br-raised"><path class="ink-s" d="M36 51q5-3.5 9-1M55 50q4-2.5 9 1"/></g>
+        <g class="br-worried"><path class="ink-s" d="M36 53L45 49M55 49L64 53"/></g>
+        <g class="br-furrow"><path class="ink-s" d="M36 50L45 53M55 49q4-3 9 0"/></g>
+        <g class="br-low"><path class="ink-s" d="M37 56h8M55 56h8"/></g>
+        <!-- eyes (the .look wrapper glances) -->
+        <g class="look" id="flo-look">
+          <g class="ey-open"><g class="lid"><circle class="ink" cx="41" cy="60" r="3.3"/><circle fill="#fff" cx="42" cy="58.8" r="1"/></g><g class="lid r"><circle class="ink" cx="59" cy="60" r="3.3"/><circle fill="#fff" cx="60" cy="58.8" r="1"/></g></g>
+          <g class="ey-wide"><circle class="ink" cx="41" cy="60" r="4.8"/><circle class="ink" cx="59" cy="60" r="4.8"/><circle fill="#fff" cx="42.4" cy="58.4" r="1.5"/><circle fill="#fff" cx="60.4" cy="58.4" r="1.5"/></g>
+          <g class="ey-narrow"><ellipse class="ink" cx="41" cy="60" rx="3.6" ry="1.8"/><ellipse class="ink" cx="59" cy="60" rx="3.6" ry="1.8"/></g>
+        </g>
+        <g class="ey-arc"><path class="ink-s" d="M36.5 61.5q4.5-7 9 0M54.5 61.5q4.5-7 9 0"/></g>
+        <g class="ey-closed"><path class="ink-s" d="M36.5 60q4.5 3.5 9 0M54.5 60q4.5 3.5 9 0"/></g>
+        <!-- mouths -->
+        <path class="mo-small ink-s" d="M45 70q5 3 10 0"/>
+        <path class="mo-smile ink-s" d="M42.5 69q7.5 7 15 0"/>
+        <path class="mo-grin ink" d="M41.5 68h17q0 10-8.5 10t-8.5-10z"/>
+        <ellipse class="mo-o ink" cx="50" cy="72" rx="3.2" ry="4"/>
+        <path class="mo-flat ink-s" d="M44.5 72h11"/>
+        <path class="mo-wobbly ink-s" d="M42.5 72.5q2.5-3 5 0t5 0t5 0"/>
+        <path class="mo-frown ink-s" d="M44 74q6-5 12 0"/>
+        <!-- extras -->
+        <g class="x-blush"><ellipse cx="33.5" cy="67" rx="4.2" ry="2.8"/><ellipse cx="66.5" cy="67" rx="4.2" ry="2.8"/></g>
+        <g class="x-sparkle"><path d="M80 44l1.8 4.2 4.2 1.8-4.2 1.8L80 56l-1.8-4.2L74 50l4.2-1.8zM18 52l1.2 2.8 2.8 1.2-2.8 1.2L18 60l-1.2-2.8L14 56l2.8-1.2z"/></g>
+        <g class="x-sweat"><path d="M71 48q4 5 0 8.5t-4-3.5q0-2.5 4-5z"/></g>
+        <g class="x-tear"><path d="M35.5 65q3 4 0 7t-3.5-2.5q.5-2 3.5-4.5z"/></g>
+        <g class="x-zz"><text x="70" y="36">Z</text><text x="80" y="26" style="font-size:10px">z</text></g>
+        <g class="x-q"><text x="74" y="46">?</text></g>
+        <g class="x-bang"><text x="74" y="46">!</text></g>
+        <g class="x-dots"><circle cx="72" cy="46" r="1.8"/><circle cx="78" cy="42" r="2.2"/><circle cx="85" cy="36" r="2.8"/></g>
+      </svg></div></div></div><b>excited</b></div><div class="cell"><div class="flo" data-e="proud" style="animation:none"><div class="flo-act"><div class="flo-pose"><svg viewBox="0 0 100 100" focusable="false">
+        <defs><clipPath id="fl-clip3"><ellipse cx="50" cy="68" rx="25" ry="28"/></clipPath></defs>
+        <rect class="fl-glass" x="45.5" y="3" width="9" height="42" rx="4.5"/>
+        <path class="fl-ticks" d="M45.5 10h4M45.5 16h3M45.5 22h4M45.5 28h3M45.5 34h4M45.5 40h3"/>
+        <ellipse class="fl-glass" cx="50" cy="68" rx="25" ry="28"/>
+        <g clip-path="url(#fl-clip3)"><rect class="fl-fuel" x="20" y="78" width="60" height="30"/><path class="fl-fuelwave" d="M22 78q7-4 14 0t14 0t14 0t14 0v4H22z"/></g>
+        <circle class="bub" cx="40" cy="88" r="2"/><circle class="bub" cx="58" cy="85" r="1.5"/><circle class="bub" cx="52" cy="91" r="1.2"/>
+        <ellipse class="shine" cx="36" cy="54" rx="3" ry="6" transform="rotate(18 36 54)"/>
+        <!-- eyebrows -->
+        <g class="br-raised"><path class="ink-s" d="M36 51q5-3.5 9-1M55 50q4-2.5 9 1"/></g>
+        <g class="br-worried"><path class="ink-s" d="M36 53L45 49M55 49L64 53"/></g>
+        <g class="br-furrow"><path class="ink-s" d="M36 50L45 53M55 49q4-3 9 0"/></g>
+        <g class="br-low"><path class="ink-s" d="M37 56h8M55 56h8"/></g>
+        <!-- eyes (the .look wrapper glances) -->
+        <g class="look" id="flo-look">
+          <g class="ey-open"><g class="lid"><circle class="ink" cx="41" cy="60" r="3.3"/><circle fill="#fff" cx="42" cy="58.8" r="1"/></g><g class="lid r"><circle class="ink" cx="59" cy="60" r="3.3"/><circle fill="#fff" cx="60" cy="58.8" r="1"/></g></g>
+          <g class="ey-wide"><circle class="ink" cx="41" cy="60" r="4.8"/><circle class="ink" cx="59" cy="60" r="4.8"/><circle fill="#fff" cx="42.4" cy="58.4" r="1.5"/><circle fill="#fff" cx="60.4" cy="58.4" r="1.5"/></g>
+          <g class="ey-narrow"><ellipse class="ink" cx="41" cy="60" rx="3.6" ry="1.8"/><ellipse class="ink" cx="59" cy="60" rx="3.6" ry="1.8"/></g>
+        </g>
+        <g class="ey-arc"><path class="ink-s" d="M36.5 61.5q4.5-7 9 0M54.5 61.5q4.5-7 9 0"/></g>
+        <g class="ey-closed"><path class="ink-s" d="M36.5 60q4.5 3.5 9 0M54.5 60q4.5 3.5 9 0"/></g>
+        <!-- mouths -->
+        <path class="mo-small ink-s" d="M45 70q5 3 10 0"/>
+        <path class="mo-smile ink-s" d="M42.5 69q7.5 7 15 0"/>
+        <path class="mo-grin ink" d="M41.5 68h17q0 10-8.5 10t-8.5-10z"/>
+        <ellipse class="mo-o ink" cx="50" cy="72" rx="3.2" ry="4"/>
+        <path class="mo-flat ink-s" d="M44.5 72h11"/>
+        <path class="mo-wobbly ink-s" d="M42.5 72.5q2.5-3 5 0t5 0t5 0"/>
+        <path class="mo-frown ink-s" d="M44 74q6-5 12 0"/>
+        <!-- extras -->
+        <g class="x-blush"><ellipse cx="33.5" cy="67" rx="4.2" ry="2.8"/><ellipse cx="66.5" cy="67" rx="4.2" ry="2.8"/></g>
+        <g class="x-sparkle"><path d="M80 44l1.8 4.2 4.2 1.8-4.2 1.8L80 56l-1.8-4.2L74 50l4.2-1.8zM18 52l1.2 2.8 2.8 1.2-2.8 1.2L18 60l-1.2-2.8L14 56l2.8-1.2z"/></g>
+        <g class="x-sweat"><path d="M71 48q4 5 0 8.5t-4-3.5q0-2.5 4-5z"/></g>
+        <g class="x-tear"><path d="M35.5 65q3 4 0 7t-3.5-2.5q.5-2 3.5-4.5z"/></g>
+        <g class="x-zz"><text x="70" y="36">Z</text><text x="80" y="26" style="font-size:10px">z</text></g>
+        <g class="x-q"><text x="74" y="46">?</text></g>
+        <g class="x-bang"><text x="74" y="46">!</text></g>
+        <g class="x-dots"><circle cx="72" cy="46" r="1.8"/><circle cx="78" cy="42" r="2.2"/><circle cx="85" cy="36" r="2.8"/></g>
+      </svg></div></div></div><b>proud</b></div><div class="cell"><div class="flo" data-e="curious" style="animation:none"><div class="flo-act"><div class="flo-pose"><svg viewBox="0 0 100 100" focusable="false">
+        <defs><clipPath id="fl-clip4"><ellipse cx="50" cy="68" rx="25" ry="28"/></clipPath></defs>
+        <rect class="fl-glass" x="45.5" y="3" width="9" height="42" rx="4.5"/>
+        <path class="fl-ticks" d="M45.5 10h4M45.5 16h3M45.5 22h4M45.5 28h3M45.5 34h4M45.5 40h3"/>
+        <ellipse class="fl-glass" cx="50" cy="68" rx="25" ry="28"/>
+        <g clip-path="url(#fl-clip4)"><rect class="fl-fuel" x="20" y="78" width="60" height="30"/><path class="fl-fuelwave" d="M22 78q7-4 14 0t14 0t14 0t14 0v4H22z"/></g>
+        <circle class="bub" cx="40" cy="88" r="2"/><circle class="bub" cx="58" cy="85" r="1.5"/><circle class="bub" cx="52" cy="91" r="1.2"/>
+        <ellipse class="shine" cx="36" cy="54" rx="3" ry="6" transform="rotate(18 36 54)"/>
+        <!-- eyebrows -->
+        <g class="br-raised"><path class="ink-s" d="M36 51q5-3.5 9-1M55 50q4-2.5 9 1"/></g>
+        <g class="br-worried"><path class="ink-s" d="M36 53L45 49M55 49L64 53"/></g>
+        <g class="br-furrow"><path class="ink-s" d="M36 50L45 53M55 49q4-3 9 0"/></g>
+        <g class="br-low"><path class="ink-s" d="M37 56h8M55 56h8"/></g>
+        <!-- eyes (the .look wrapper glances) -->
+        <g class="look" id="flo-look">
+          <g class="ey-open"><g class="lid"><circle class="ink" cx="41" cy="60" r="3.3"/><circle fill="#fff" cx="42" cy="58.8" r="1"/></g><g class="lid r"><circle class="ink" cx="59" cy="60" r="3.3"/><circle fill="#fff" cx="60" cy="58.8" r="1"/></g></g>
+          <g class="ey-wide"><circle class="ink" cx="41" cy="60" r="4.8"/><circle class="ink" cx="59" cy="60" r="4.8"/><circle fill="#fff" cx="42.4" cy="58.4" r="1.5"/><circle fill="#fff" cx="60.4" cy="58.4" r="1.5"/></g>
+          <g class="ey-narrow"><ellipse class="ink" cx="41" cy="60" rx="3.6" ry="1.8"/><ellipse class="ink" cx="59" cy="60" rx="3.6" ry="1.8"/></g>
+        </g>
+        <g class="ey-arc"><path class="ink-s" d="M36.5 61.5q4.5-7 9 0M54.5 61.5q4.5-7 9 0"/></g>
+        <g class="ey-closed"><path class="ink-s" d="M36.5 60q4.5 3.5 9 0M54.5 60q4.5 3.5 9 0"/></g>
+        <!-- mouths -->
+        <path class="mo-small ink-s" d="M45 70q5 3 10 0"/>
+        <path class="mo-smile ink-s" d="M42.5 69q7.5 7 15 0"/>
+        <path class="mo-grin ink" d="M41.5 68h17q0 10-8.5 10t-8.5-10z"/>
+        <ellipse class="mo-o ink" cx="50" cy="72" rx="3.2" ry="4"/>
+        <path class="mo-flat ink-s" d="M44.5 72h11"/>
+        <path class="mo-wobbly ink-s" d="M42.5 72.5q2.5-3 5 0t5 0t5 0"/>
+        <path class="mo-frown ink-s" d="M44 74q6-5 12 0"/>
+        <!-- extras -->
+        <g class="x-blush"><ellipse cx="33.5" cy="67" rx="4.2" ry="2.8"/><ellipse cx="66.5" cy="67" rx="4.2" ry="2.8"/></g>
+        <g class="x-sparkle"><path d="M80 44l1.8 4.2 4.2 1.8-4.2 1.8L80 56l-1.8-4.2L74 50l4.2-1.8zM18 52l1.2 2.8 2.8 1.2-2.8 1.2L18 60l-1.2-2.8L14 56l2.8-1.2z"/></g>
+        <g class="x-sweat"><path d="M71 48q4 5 0 8.5t-4-3.5q0-2.5 4-5z"/></g>
+        <g class="x-tear"><path d="M35.5 65q3 4 0 7t-3.5-2.5q.5-2 3.5-4.5z"/></g>
+        <g class="x-zz"><text x="70" y="36">Z</text><text x="80" y="26" style="font-size:10px">z</text></g>
+        <g class="x-q"><text x="74" y="46">?</text></g>
+        <g class="x-bang"><text x="74" y="46">!</text></g>
+        <g class="x-dots"><circle cx="72" cy="46" r="1.8"/><circle cx="78" cy="42" r="2.2"/><circle cx="85" cy="36" r="2.8"/></g>
+      </svg></div></div></div><b>curious</b></div><div class="cell"><div class="flo" data-e="thinking" style="animation:none"><div class="flo-act"><div class="flo-pose"><svg viewBox="0 0 100 100" focusable="false">
+        <defs><clipPath id="fl-clip5"><ellipse cx="50" cy="68" rx="25" ry="28"/></clipPath></defs>
+        <rect class="fl-glass" x="45.5" y="3" width="9" height="42" rx="4.5"/>
+        <path class="fl-ticks" d="M45.5 10h4M45.5 16h3M45.5 22h4M45.5 28h3M45.5 34h4M45.5 40h3"/>
+        <ellipse class="fl-glass" cx="50" cy="68" rx="25" ry="28"/>
+        <g clip-path="url(#fl-clip5)"><rect class="fl-fuel" x="20" y="78" width="60" height="30"/><path class="fl-fuelwave" d="M22 78q7-4 14 0t14 0t14 0t14 0v4H22z"/></g>
+        <circle class="bub" cx="40" cy="88" r="2"/><circle class="bub" cx="58" cy="85" r="1.5"/><circle class="bub" cx="52" cy="91" r="1.2"/>
+        <ellipse class="shine" cx="36" cy="54" rx="3" ry="6" transform="rotate(18 36 54)"/>
+        <!-- eyebrows -->
+        <g class="br-raised"><path class="ink-s" d="M36 51q5-3.5 9-1M55 50q4-2.5 9 1"/></g>
+        <g class="br-worried"><path class="ink-s" d="M36 53L45 49M55 49L64 53"/></g>
+        <g class="br-furrow"><path class="ink-s" d="M36 50L45 53M55 49q4-3 9 0"/></g>
+        <g class="br-low"><path class="ink-s" d="M37 56h8M55 56h8"/></g>
+        <!-- eyes (the .look wrapper glances) -->
+        <g class="look" id="flo-look">
+          <g class="ey-open"><g class="lid"><circle class="ink" cx="41" cy="60" r="3.3"/><circle fill="#fff" cx="42" cy="58.8" r="1"/></g><g class="lid r"><circle class="ink" cx="59" cy="60" r="3.3"/><circle fill="#fff" cx="60" cy="58.8" r="1"/></g></g>
+          <g class="ey-wide"><circle class="ink" cx="41" cy="60" r="4.8"/><circle class="ink" cx="59" cy="60" r="4.8"/><circle fill="#fff" cx="42.4" cy="58.4" r="1.5"/><circle fill="#fff" cx="60.4" cy="58.4" r="1.5"/></g>
+          <g class="ey-narrow"><ellipse class="ink" cx="41" cy="60" rx="3.6" ry="1.8"/><ellipse class="ink" cx="59" cy="60" rx="3.6" ry="1.8"/></g>
+        </g>
+        <g class="ey-arc"><path class="ink-s" d="M36.5 61.5q4.5-7 9 0M54.5 61.5q4.5-7 9 0"/></g>
+        <g class="ey-closed"><path class="ink-s" d="M36.5 60q4.5 3.5 9 0M54.5 60q4.5 3.5 9 0"/></g>
+        <!-- mouths -->
+        <path class="mo-small ink-s" d="M45 70q5 3 10 0"/>
+        <path class="mo-smile ink-s" d="M42.5 69q7.5 7 15 0"/>
+        <path class="mo-grin ink" d="M41.5 68h17q0 10-8.5 10t-8.5-10z"/>
+        <ellipse class="mo-o ink" cx="50" cy="72" rx="3.2" ry="4"/>
+        <path class="mo-flat ink-s" d="M44.5 72h11"/>
+        <path class="mo-wobbly ink-s" d="M42.5 72.5q2.5-3 5 0t5 0t5 0"/>
+        <path class="mo-frown ink-s" d="M44 74q6-5 12 0"/>
+        <!-- extras -->
+        <g class="x-blush"><ellipse cx="33.5" cy="67" rx="4.2" ry="2.8"/><ellipse cx="66.5" cy="67" rx="4.2" ry="2.8"/></g>
+        <g class="x-sparkle"><path d="M80 44l1.8 4.2 4.2 1.8-4.2 1.8L80 56l-1.8-4.2L74 50l4.2-1.8zM18 52l1.2 2.8 2.8 1.2-2.8 1.2L18 60l-1.2-2.8L14 56l2.8-1.2z"/></g>
+        <g class="x-sweat"><path d="M71 48q4 5 0 8.5t-4-3.5q0-2.5 4-5z"/></g>
+        <g class="x-tear"><path d="M35.5 65q3 4 0 7t-3.5-2.5q.5-2 3.5-4.5z"/></g>
+        <g class="x-zz"><text x="70" y="36">Z</text><text x="80" y="26" style="font-size:10px">z</text></g>
+        <g class="x-q"><text x="74" y="46">?</text></g>
+        <g class="x-bang"><text x="74" y="46">!</text></g>
+        <g class="x-dots"><circle cx="72" cy="46" r="1.8"/><circle cx="78" cy="42" r="2.2"/><circle cx="85" cy="36" r="2.8"/></g>
+      </svg></div></div></div><b>thinking</b></div><div class="cell"><div class="flo" data-e="surprised" style="animation:none"><div class="flo-act"><div class="flo-pose"><svg viewBox="0 0 100 100" focusable="false">
+        <defs><clipPath id="fl-clip6"><ellipse cx="50" cy="68" rx="25" ry="28"/></clipPath></defs>
+        <rect class="fl-glass" x="45.5" y="3" width="9" height="42" rx="4.5"/>
+        <path class="fl-ticks" d="M45.5 10h4M45.5 16h3M45.5 22h4M45.5 28h3M45.5 34h4M45.5 40h3"/>
+        <ellipse class="fl-glass" cx="50" cy="68" rx="25" ry="28"/>
+        <g clip-path="url(#fl-clip6)"><rect class="fl-fuel" x="20" y="78" width="60" height="30"/><path class="fl-fuelwave" d="M22 78q7-4 14 0t14 0t14 0t14 0v4H22z"/></g>
+        <circle class="bub" cx="40" cy="88" r="2"/><circle class="bub" cx="58" cy="85" r="1.5"/><circle class="bub" cx="52" cy="91" r="1.2"/>
+        <ellipse class="shine" cx="36" cy="54" rx="3" ry="6" transform="rotate(18 36 54)"/>
+        <!-- eyebrows -->
+        <g class="br-raised"><path class="ink-s" d="M36 51q5-3.5 9-1M55 50q4-2.5 9 1"/></g>
+        <g class="br-worried"><path class="ink-s" d="M36 53L45 49M55 49L64 53"/></g>
+        <g class="br-furrow"><path class="ink-s" d="M36 50L45 53M55 49q4-3 9 0"/></g>
+        <g class="br-low"><path class="ink-s" d="M37 56h8M55 56h8"/></g>
+        <!-- eyes (the .look wrapper glances) -->
+        <g class="look" id="flo-look">
+          <g class="ey-open"><g class="lid"><circle class="ink" cx="41" cy="60" r="3.3"/><circle fill="#fff" cx="42" cy="58.8" r="1"/></g><g class="lid r"><circle class="ink" cx="59" cy="60" r="3.3"/><circle fill="#fff" cx="60" cy="58.8" r="1"/></g></g>
+          <g class="ey-wide"><circle class="ink" cx="41" cy="60" r="4.8"/><circle class="ink" cx="59" cy="60" r="4.8"/><circle fill="#fff" cx="42.4" cy="58.4" r="1.5"/><circle fill="#fff" cx="60.4" cy="58.4" r="1.5"/></g>
+          <g class="ey-narrow"><ellipse class="ink" cx="41" cy="60" rx="3.6" ry="1.8"/><ellipse class="ink" cx="59" cy="60" rx="3.6" ry="1.8"/></g>
+        </g>
+        <g class="ey-arc"><path class="ink-s" d="M36.5 61.5q4.5-7 9 0M54.5 61.5q4.5-7 9 0"/></g>
+        <g class="ey-closed"><path class="ink-s" d="M36.5 60q4.5 3.5 9 0M54.5 60q4.5 3.5 9 0"/></g>
+        <!-- mouths -->
+        <path class="mo-small ink-s" d="M45 70q5 3 10 0"/>
+        <path class="mo-smile ink-s" d="M42.5 69q7.5 7 15 0"/>
+        <path class="mo-grin ink" d="M41.5 68h17q0 10-8.5 10t-8.5-10z"/>
+        <ellipse class="mo-o ink" cx="50" cy="72" rx="3.2" ry="4"/>
+        <path class="mo-flat ink-s" d="M44.5 72h11"/>
+        <path class="mo-wobbly ink-s" d="M42.5 72.5q2.5-3 5 0t5 0t5 0"/>
+        <path class="mo-frown ink-s" d="M44 74q6-5 12 0"/>
+        <!-- extras -->
+        <g class="x-blush"><ellipse cx="33.5" cy="67" rx="4.2" ry="2.8"/><ellipse cx="66.5" cy="67" rx="4.2" ry="2.8"/></g>
+        <g class="x-sparkle"><path d="M80 44l1.8 4.2 4.2 1.8-4.2 1.8L80 56l-1.8-4.2L74 50l4.2-1.8zM18 52l1.2 2.8 2.8 1.2-2.8 1.2L18 60l-1.2-2.8L14 56l2.8-1.2z"/></g>
+        <g class="x-sweat"><path d="M71 48q4 5 0 8.5t-4-3.5q0-2.5 4-5z"/></g>
+        <g class="x-tear"><path d="M35.5 65q3 4 0 7t-3.5-2.5q.5-2 3.5-4.5z"/></g>
+        <g class="x-zz"><text x="70" y="36">Z</text><text x="80" y="26" style="font-size:10px">z</text></g>
+        <g class="x-q"><text x="74" y="46">?</text></g>
+        <g class="x-bang"><text x="74" y="46">!</text></g>
+        <g class="x-dots"><circle cx="72" cy="46" r="1.8"/><circle cx="78" cy="42" r="2.2"/><circle cx="85" cy="36" r="2.8"/></g>
+      </svg></div></div></div><b>surprised</b></div><div class="cell"><div class="flo" data-e="worried" style="animation:none"><div class="flo-act"><div class="flo-pose"><svg viewBox="0 0 100 100" focusable="false">
+        <defs><clipPath id="fl-clip7"><ellipse cx="50" cy="68" rx="25" ry="28"/></clipPath></defs>
+        <rect class="fl-glass" x="45.5" y="3" width="9" height="42" rx="4.5"/>
+        <path class="fl-ticks" d="M45.5 10h4M45.5 16h3M45.5 22h4M45.5 28h3M45.5 34h4M45.5 40h3"/>
+        <ellipse class="fl-glass" cx="50" cy="68" rx="25" ry="28"/>
+        <g clip-path="url(#fl-clip7)"><rect class="fl-fuel" x="20" y="78" width="60" height="30"/><path class="fl-fuelwave" d="M22 78q7-4 14 0t14 0t14 0t14 0v4H22z"/></g>
+        <circle class="bub" cx="40" cy="88" r="2"/><circle class="bub" cx="58" cy="85" r="1.5"/><circle class="bub" cx="52" cy="91" r="1.2"/>
+        <ellipse class="shine" cx="36" cy="54" rx="3" ry="6" transform="rotate(18 36 54)"/>
+        <!-- eyebrows -->
+        <g class="br-raised"><path class="ink-s" d="M36 51q5-3.5 9-1M55 50q4-2.5 9 1"/></g>
+        <g class="br-worried"><path class="ink-s" d="M36 53L45 49M55 49L64 53"/></g>
+        <g class="br-furrow"><path class="ink-s" d="M36 50L45 53M55 49q4-3 9 0"/></g>
+        <g class="br-low"><path class="ink-s" d="M37 56h8M55 56h8"/></g>
+        <!-- eyes (the .look wrapper glances) -->
+        <g class="look" id="flo-look">
+          <g class="ey-open"><g class="lid"><circle class="ink" cx="41" cy="60" r="3.3"/><circle fill="#fff" cx="42" cy="58.8" r="1"/></g><g class="lid r"><circle class="ink" cx="59" cy="60" r="3.3"/><circle fill="#fff" cx="60" cy="58.8" r="1"/></g></g>
+          <g class="ey-wide"><circle class="ink" cx="41" cy="60" r="4.8"/><circle class="ink" cx="59" cy="60" r="4.8"/><circle fill="#fff" cx="42.4" cy="58.4" r="1.5"/><circle fill="#fff" cx="60.4" cy="58.4" r="1.5"/></g>
+          <g class="ey-narrow"><ellipse class="ink" cx="41" cy="60" rx="3.6" ry="1.8"/><ellipse class="ink" cx="59" cy="60" rx="3.6" ry="1.8"/></g>
+        </g>
+        <g class="ey-arc"><path class="ink-s" d="M36.5 61.5q4.5-7 9 0M54.5 61.5q4.5-7 9 0"/></g>
+        <g class="ey-closed"><path class="ink-s" d="M36.5 60q4.5 3.5 9 0M54.5 60q4.5 3.5 9 0"/></g>
+        <!-- mouths -->
+        <path class="mo-small ink-s" d="M45 70q5 3 10 0"/>
+        <path class="mo-smile ink-s" d="M42.5 69q7.5 7 15 0"/>
+        <path class="mo-grin ink" d="M41.5 68h17q0 10-8.5 10t-8.5-10z"/>
+        <ellipse class="mo-o ink" cx="50" cy="72" rx="3.2" ry="4"/>
+        <path class="mo-flat ink-s" d="M44.5 72h11"/>
+        <path class="mo-wobbly ink-s" d="M42.5 72.5q2.5-3 5 0t5 0t5 0"/>
+        <path class="mo-frown ink-s" d="M44 74q6-5 12 0"/>
+        <!-- extras -->
+        <g class="x-blush"><ellipse cx="33.5" cy="67" rx="4.2" ry="2.8"/><ellipse cx="66.5" cy="67" rx="4.2" ry="2.8"/></g>
+        <g class="x-sparkle"><path d="M80 44l1.8 4.2 4.2 1.8-4.2 1.8L80 56l-1.8-4.2L74 50l4.2-1.8zM18 52l1.2 2.8 2.8 1.2-2.8 1.2L18 60l-1.2-2.8L14 56l2.8-1.2z"/></g>
+        <g class="x-sweat"><path d="M71 48q4 5 0 8.5t-4-3.5q0-2.5 4-5z"/></g>
+        <g class="x-tear"><path d="M35.5 65q3 4 0 7t-3.5-2.5q.5-2 3.5-4.5z"/></g>
+        <g class="x-zz"><text x="70" y="36">Z</text><text x="80" y="26" style="font-size:10px">z</text></g>
+        <g class="x-q"><text x="74" y="46">?</text></g>
+        <g class="x-bang"><text x="74" y="46">!</text></g>
+        <g class="x-dots"><circle cx="72" cy="46" r="1.8"/><circle cx="78" cy="42" r="2.2"/><circle cx="85" cy="36" r="2.8"/></g>
+      </svg></div></div></div><b>worried</b></div><div class="cell"><div class="flo" data-e="sad" style="animation:none"><div class="flo-act"><div class="flo-pose"><svg viewBox="0 0 100 100" focusable="false">
+        <defs><clipPath id="fl-clip8"><ellipse cx="50" cy="68" rx="25" ry="28"/></clipPath></defs>
+        <rect class="fl-glass" x="45.5" y="3" width="9" height="42" rx="4.5"/>
+        <path class="fl-ticks" d="M45.5 10h4M45.5 16h3M45.5 22h4M45.5 28h3M45.5 34h4M45.5 40h3"/>
+        <ellipse class="fl-glass" cx="50" cy="68" rx="25" ry="28"/>
+        <g clip-path="url(#fl-clip8)"><rect class="fl-fuel" x="20" y="78" width="60" height="30"/><path class="fl-fuelwave" d="M22 78q7-4 14 0t14 0t14 0t14 0v4H22z"/></g>
+        <circle class="bub" cx="40" cy="88" r="2"/><circle class="bub" cx="58" cy="85" r="1.5"/><circle class="bub" cx="52" cy="91" r="1.2"/>
+        <ellipse class="shine" cx="36" cy="54" rx="3" ry="6" transform="rotate(18 36 54)"/>
+        <!-- eyebrows -->
+        <g class="br-raised"><path class="ink-s" d="M36 51q5-3.5 9-1M55 50q4-2.5 9 1"/></g>
+        <g class="br-worried"><path class="ink-s" d="M36 53L45 49M55 49L64 53"/></g>
+        <g class="br-furrow"><path class="ink-s" d="M36 50L45 53M55 49q4-3 9 0"/></g>
+        <g class="br-low"><path class="ink-s" d="M37 56h8M55 56h8"/></g>
+        <!-- eyes (the .look wrapper glances) -->
+        <g class="look" id="flo-look">
+          <g class="ey-open"><g class="lid"><circle class="ink" cx="41" cy="60" r="3.3"/><circle fill="#fff" cx="42" cy="58.8" r="1"/></g><g class="lid r"><circle class="ink" cx="59" cy="60" r="3.3"/><circle fill="#fff" cx="60" cy="58.8" r="1"/></g></g>
+          <g class="ey-wide"><circle class="ink" cx="41" cy="60" r="4.8"/><circle class="ink" cx="59" cy="60" r="4.8"/><circle fill="#fff" cx="42.4" cy="58.4" r="1.5"/><circle fill="#fff" cx="60.4" cy="58.4" r="1.5"/></g>
+          <g class="ey-narrow"><ellipse class="ink" cx="41" cy="60" rx="3.6" ry="1.8"/><ellipse class="ink" cx="59" cy="60" rx="3.6" ry="1.8"/></g>
+        </g>
+        <g class="ey-arc"><path class="ink-s" d="M36.5 61.5q4.5-7 9 0M54.5 61.5q4.5-7 9 0"/></g>
+        <g class="ey-closed"><path class="ink-s" d="M36.5 60q4.5 3.5 9 0M54.5 60q4.5 3.5 9 0"/></g>
+        <!-- mouths -->
+        <path class="mo-small ink-s" d="M45 70q5 3 10 0"/>
+        <path class="mo-smile ink-s" d="M42.5 69q7.5 7 15 0"/>
+        <path class="mo-grin ink" d="M41.5 68h17q0 10-8.5 10t-8.5-10z"/>
+        <ellipse class="mo-o ink" cx="50" cy="72" rx="3.2" ry="4"/>
+        <path class="mo-flat ink-s" d="M44.5 72h11"/>
+        <path class="mo-wobbly ink-s" d="M42.5 72.5q2.5-3 5 0t5 0t5 0"/>
+        <path class="mo-frown ink-s" d="M44 74q6-5 12 0"/>
+        <!-- extras -->
+        <g class="x-blush"><ellipse cx="33.5" cy="67" rx="4.2" ry="2.8"/><ellipse cx="66.5" cy="67" rx="4.2" ry="2.8"/></g>
+        <g class="x-sparkle"><path d="M80 44l1.8 4.2 4.2 1.8-4.2 1.8L80 56l-1.8-4.2L74 50l4.2-1.8zM18 52l1.2 2.8 2.8 1.2-2.8 1.2L18 60l-1.2-2.8L14 56l2.8-1.2z"/></g>
+        <g class="x-sweat"><path d="M71 48q4 5 0 8.5t-4-3.5q0-2.5 4-5z"/></g>
+        <g class="x-tear"><path d="M35.5 65q3 4 0 7t-3.5-2.5q.5-2 3.5-4.5z"/></g>
+        <g class="x-zz"><text x="70" y="36">Z</text><text x="80" y="26" style="font-size:10px">z</text></g>
+        <g class="x-q"><text x="74" y="46">?</text></g>
+        <g class="x-bang"><text x="74" y="46">!</text></g>
+        <g class="x-dots"><circle cx="72" cy="46" r="1.8"/><circle cx="78" cy="42" r="2.2"/><circle cx="85" cy="36" r="2.8"/></g>
+      </svg></div></div></div><b>sad</b></div><div class="cell"><div class="flo" data-e="sleepy" style="animation:none"><div class="flo-act"><div class="flo-pose"><svg viewBox="0 0 100 100" focusable="false">
+        <defs><clipPath id="fl-clip9"><ellipse cx="50" cy="68" rx="25" ry="28"/></clipPath></defs>
+        <rect class="fl-glass" x="45.5" y="3" width="9" height="42" rx="4.5"/>
+        <path class="fl-ticks" d="M45.5 10h4M45.5 16h3M45.5 22h4M45.5 28h3M45.5 34h4M45.5 40h3"/>
+        <ellipse class="fl-glass" cx="50" cy="68" rx="25" ry="28"/>
+        <g clip-path="url(#fl-clip9)"><rect class="fl-fuel" x="20" y="78" width="60" height="30"/><path class="fl-fuelwave" d="M22 78q7-4 14 0t14 0t14 0t14 0v4H22z"/></g>
+        <circle class="bub" cx="40" cy="88" r="2"/><circle class="bub" cx="58" cy="85" r="1.5"/><circle class="bub" cx="52" cy="91" r="1.2"/>
+        <ellipse class="shine" cx="36" cy="54" rx="3" ry="6" transform="rotate(18 36 54)"/>
+        <!-- eyebrows -->
+        <g class="br-raised"><path class="ink-s" d="M36 51q5-3.5 9-1M55 50q4-2.5 9 1"/></g>
+        <g class="br-worried"><path class="ink-s" d="M36 53L45 49M55 49L64 53"/></g>
+        <g class="br-furrow"><path class="ink-s" d="M36 50L45 53M55 49q4-3 9 0"/></g>
+        <g class="br-low"><path class="ink-s" d="M37 56h8M55 56h8"/></g>
+        <!-- eyes (the .look wrapper glances) -->
+        <g class="look" id="flo-look">
+          <g class="ey-open"><g class="lid"><circle class="ink" cx="41" cy="60" r="3.3"/><circle fill="#fff" cx="42" cy="58.8" r="1"/></g><g class="lid r"><circle class="ink" cx="59" cy="60" r="3.3"/><circle fill="#fff" cx="60" cy="58.8" r="1"/></g></g>
+          <g class="ey-wide"><circle class="ink" cx="41" cy="60" r="4.8"/><circle class="ink" cx="59" cy="60" r="4.8"/><circle fill="#fff" cx="42.4" cy="58.4" r="1.5"/><circle fill="#fff" cx="60.4" cy="58.4" r="1.5"/></g>
+          <g class="ey-narrow"><ellipse class="ink" cx="41" cy="60" rx="3.6" ry="1.8"/><ellipse class="ink" cx="59" cy="60" rx="3.6" ry="1.8"/></g>
+        </g>
+        <g class="ey-arc"><path class="ink-s" d="M36.5 61.5q4.5-7 9 0M54.5 61.5q4.5-7 9 0"/></g>
+        <g class="ey-closed"><path class="ink-s" d="M36.5 60q4.5 3.5 9 0M54.5 60q4.5 3.5 9 0"/></g>
+        <!-- mouths -->
+        <path class="mo-small ink-s" d="M45 70q5 3 10 0"/>
+        <path class="mo-smile ink-s" d="M42.5 69q7.5 7 15 0"/>
+        <path class="mo-grin ink" d="M41.5 68h17q0 10-8.5 10t-8.5-10z"/>
+        <ellipse class="mo-o ink" cx="50" cy="72" rx="3.2" ry="4"/>
+        <path class="mo-flat ink-s" d="M44.5 72h11"/>
+        <path class="mo-wobbly ink-s" d="M42.5 72.5q2.5-3 5 0t5 0t5 0"/>
+        <path class="mo-frown ink-s" d="M44 74q6-5 12 0"/>
+        <!-- extras -->
+        <g class="x-blush"><ellipse cx="33.5" cy="67" rx="4.2" ry="2.8"/><ellipse cx="66.5" cy="67" rx="4.2" ry="2.8"/></g>
+        <g class="x-sparkle"><path d="M80 44l1.8 4.2 4.2 1.8-4.2 1.8L80 56l-1.8-4.2L74 50l4.2-1.8zM18 52l1.2 2.8 2.8 1.2-2.8 1.2L18 60l-1.2-2.8L14 56l2.8-1.2z"/></g>
+        <g class="x-sweat"><path d="M71 48q4 5 0 8.5t-4-3.5q0-2.5 4-5z"/></g>
+        <g class="x-tear"><path d="M35.5 65q3 4 0 7t-3.5-2.5q.5-2 3.5-4.5z"/></g>
+        <g class="x-zz"><text x="70" y="36">Z</text><text x="80" y="26" style="font-size:10px">z</text></g>
+        <g class="x-q"><text x="74" y="46">?</text></g>
+        <g class="x-bang"><text x="74" y="46">!</text></g>
+        <g class="x-dots"><circle cx="72" cy="46" r="1.8"/><circle cx="78" cy="42" r="2.2"/><circle cx="85" cy="36" r="2.8"/></g>
+      </svg></div></div></div><b>sleepy</b></div></div>
+<div class="row2"><span>Fuel colour:</span><div class="flo" style="width:72px;height:72px;animation:none"><div class=flo-act><div class=flo-pose><svg viewBox="0 0 100 100" focusable="false">
+        <defs><clipPath id="fa"><ellipse cx="50" cy="68" rx="25" ry="28"/></clipPath></defs>
+        <rect class="fl-glass" x="45.5" y="3" width="9" height="42" rx="4.5"/>
+        <path class="fl-ticks" d="M45.5 10h4M45.5 16h3M45.5 22h4M45.5 28h3M45.5 34h4M45.5 40h3"/>
+        <ellipse class="fl-glass" cx="50" cy="68" rx="25" ry="28"/>
+        <g clip-path="url(#fa)"><rect class="fl-fuel" x="20" y="78" width="60" height="30"/><path class="fl-fuelwave" d="M22 78q7-4 14 0t14 0t14 0t14 0v4H22z"/></g>
+        <circle class="bub" cx="40" cy="88" r="2"/><circle class="bub" cx="58" cy="85" r="1.5"/><circle class="bub" cx="52" cy="91" r="1.2"/>
+        <ellipse class="shine" cx="36" cy="54" rx="3" ry="6" transform="rotate(18 36 54)"/>
+        <!-- eyebrows -->
+        <g class="br-raised"><path class="ink-s" d="M36 51q5-3.5 9-1M55 50q4-2.5 9 1"/></g>
+        <g class="br-worried"><path class="ink-s" d="M36 53L45 49M55 49L64 53"/></g>
+        <g class="br-furrow"><path class="ink-s" d="M36 50L45 53M55 49q4-3 9 0"/></g>
+        <g class="br-low"><path class="ink-s" d="M37 56h8M55 56h8"/></g>
+        <!-- eyes (the .look wrapper glances) -->
+        <g class="look" id="flo-look">
+          <g class="ey-open"><g class="lid"><circle class="ink" cx="41" cy="60" r="3.3"/><circle fill="#fff" cx="42" cy="58.8" r="1"/></g><g class="lid r"><circle class="ink" cx="59" cy="60" r="3.3"/><circle fill="#fff" cx="60" cy="58.8" r="1"/></g></g>
+          <g class="ey-wide"><circle class="ink" cx="41" cy="60" r="4.8"/><circle class="ink" cx="59" cy="60" r="4.8"/><circle fill="#fff" cx="42.4" cy="58.4" r="1.5"/><circle fill="#fff" cx="60.4" cy="58.4" r="1.5"/></g>
+          <g class="ey-narrow"><ellipse class="ink" cx="41" cy="60" rx="3.6" ry="1.8"/><ellipse class="ink" cx="59" cy="60" rx="3.6" ry="1.8"/></g>
+        </g>
+        <g class="ey-arc"><path class="ink-s" d="M36.5 61.5q4.5-7 9 0M54.5 61.5q4.5-7 9 0"/></g>
+        <g class="ey-closed"><path class="ink-s" d="M36.5 60q4.5 3.5 9 0M54.5 60q4.5 3.5 9 0"/></g>
+        <!-- mouths -->
+        <path class="mo-small ink-s" d="M45 70q5 3 10 0"/>
+        <path class="mo-smile ink-s" d="M42.5 69q7.5 7 15 0"/>
+        <path class="mo-grin ink" d="M41.5 68h17q0 10-8.5 10t-8.5-10z"/>
+        <ellipse class="mo-o ink" cx="50" cy="72" rx="3.2" ry="4"/>
+        <path class="mo-flat ink-s" d="M44.5 72h11"/>
+        <path class="mo-wobbly ink-s" d="M42.5 72.5q2.5-3 5 0t5 0t5 0"/>
+        <path class="mo-frown ink-s" d="M44 74q6-5 12 0"/>
+        <!-- extras -->
+        <g class="x-blush"><ellipse cx="33.5" cy="67" rx="4.2" ry="2.8"/><ellipse cx="66.5" cy="67" rx="4.2" ry="2.8"/></g>
+        <g class="x-sparkle"><path d="M80 44l1.8 4.2 4.2 1.8-4.2 1.8L80 56l-1.8-4.2L74 50l4.2-1.8zM18 52l1.2 2.8 2.8 1.2-2.8 1.2L18 60l-1.2-2.8L14 56l2.8-1.2z"/></g>
+        <g class="x-sweat"><path d="M71 48q4 5 0 8.5t-4-3.5q0-2.5 4-5z"/></g>
+        <g class="x-tear"><path d="M35.5 65q3 4 0 7t-3.5-2.5q.5-2 3.5-4.5z"/></g>
+        <g class="x-zz"><text x="70" y="36">Z</text><text x="80" y="26" style="font-size:10px">z</text></g>
+        <g class="x-q"><text x="74" y="46">?</text></g>
+        <g class="x-bang"><text x="74" y="46">!</text></g>
+        <g class="x-dots"><circle cx="72" cy="46" r="1.8"/><circle cx="78" cy="42" r="2.2"/><circle cx="85" cy="36" r="2.8"/></g>
+      </svg></div></div></div><span>neutral amber</span>
+<div style="--prod:var(--ms);width:72px"><div class="flo" data-e="happy" style="width:72px;height:72px;animation:none"><div class=flo-act><div class=flo-pose><svg viewBox="0 0 100 100" focusable="false">
+        <defs><clipPath id="fb"><ellipse cx="50" cy="68" rx="25" ry="28"/></clipPath></defs>
+        <rect class="fl-glass" x="45.5" y="3" width="9" height="42" rx="4.5"/>
+        <path class="fl-ticks" d="M45.5 10h4M45.5 16h3M45.5 22h4M45.5 28h3M45.5 34h4M45.5 40h3"/>
+        <ellipse class="fl-glass" cx="50" cy="68" rx="25" ry="28"/>
+        <g clip-path="url(#fb)"><rect class="fl-fuel" x="20" y="78" width="60" height="30"/><path class="fl-fuelwave" d="M22 78q7-4 14 0t14 0t14 0t14 0v4H22z"/></g>
+        <circle class="bub" cx="40" cy="88" r="2"/><circle class="bub" cx="58" cy="85" r="1.5"/><circle class="bub" cx="52" cy="91" r="1.2"/>
+        <ellipse class="shine" cx="36" cy="54" rx="3" ry="6" transform="rotate(18 36 54)"/>
+        <!-- eyebrows -->
+        <g class="br-raised"><path class="ink-s" d="M36 51q5-3.5 9-1M55 50q4-2.5 9 1"/></g>
+        <g class="br-worried"><path class="ink-s" d="M36 53L45 49M55 49L64 53"/></g>
+        <g class="br-furrow"><path class="ink-s" d="M36 50L45 53M55 49q4-3 9 0"/></g>
+        <g class="br-low"><path class="ink-s" d="M37 56h8M55 56h8"/></g>
+        <!-- eyes (the .look wrapper glances) -->
+        <g class="look" id="flo-look">
+          <g class="ey-open"><g class="lid"><circle class="ink" cx="41" cy="60" r="3.3"/><circle fill="#fff" cx="42" cy="58.8" r="1"/></g><g class="lid r"><circle class="ink" cx="59" cy="60" r="3.3"/><circle fill="#fff" cx="60" cy="58.8" r="1"/></g></g>
+          <g class="ey-wide"><circle class="ink" cx="41" cy="60" r="4.8"/><circle class="ink" cx="59" cy="60" r="4.8"/><circle fill="#fff" cx="42.4" cy="58.4" r="1.5"/><circle fill="#fff" cx="60.4" cy="58.4" r="1.5"/></g>
+          <g class="ey-narrow"><ellipse class="ink" cx="41" cy="60" rx="3.6" ry="1.8"/><ellipse class="ink" cx="59" cy="60" rx="3.6" ry="1.8"/></g>
+        </g>
+        <g class="ey-arc"><path class="ink-s" d="M36.5 61.5q4.5-7 9 0M54.5 61.5q4.5-7 9 0"/></g>
+        <g class="ey-closed"><path class="ink-s" d="M36.5 60q4.5 3.5 9 0M54.5 60q4.5 3.5 9 0"/></g>
+        <!-- mouths -->
+        <path class="mo-small ink-s" d="M45 70q5 3 10 0"/>
+        <path class="mo-smile ink-s" d="M42.5 69q7.5 7 15 0"/>
+        <path class="mo-grin ink" d="M41.5 68h17q0 10-8.5 10t-8.5-10z"/>
+        <ellipse class="mo-o ink" cx="50" cy="72" rx="3.2" ry="4"/>
+        <path class="mo-flat ink-s" d="M44.5 72h11"/>
+        <path class="mo-wobbly ink-s" d="M42.5 72.5q2.5-3 5 0t5 0t5 0"/>
+        <path class="mo-frown ink-s" d="M44 74q6-5 12 0"/>
+        <!-- extras -->
+        <g class="x-blush"><ellipse cx="33.5" cy="67" rx="4.2" ry="2.8"/><ellipse cx="66.5" cy="67" rx="4.2" ry="2.8"/></g>
+        <g class="x-sparkle"><path d="M80 44l1.8 4.2 4.2 1.8-4.2 1.8L80 56l-1.8-4.2L74 50l4.2-1.8zM18 52l1.2 2.8 2.8 1.2-2.8 1.2L18 60l-1.2-2.8L14 56l2.8-1.2z"/></g>
+        <g class="x-sweat"><path d="M71 48q4 5 0 8.5t-4-3.5q0-2.5 4-5z"/></g>
+        <g class="x-tear"><path d="M35.5 65q3 4 0 7t-3.5-2.5q.5-2 3.5-4.5z"/></g>
+        <g class="x-zz"><text x="70" y="36">Z</text><text x="80" y="26" style="font-size:10px">z</text></g>
+        <g class="x-q"><text x="74" y="46">?</text></g>
+        <g class="x-bang"><text x="74" y="46">!</text></g>
+        <g class="x-dots"><circle cx="72" cy="46" r="1.8"/><circle cx="78" cy="42" r="2.2"/><circle cx="85" cy="36" r="2.8"/></g>
+      </svg></div></div></div></div><span>MS</span>
+<div style="--prod:var(--hsd);width:72px"><div class="flo" data-e="happy" style="width:72px;height:72px;animation:none"><div class=flo-act><div class=flo-pose><svg viewBox="0 0 100 100" focusable="false">
+        <defs><clipPath id="fc"><ellipse cx="50" cy="68" rx="25" ry="28"/></clipPath></defs>
+        <rect class="fl-glass" x="45.5" y="3" width="9" height="42" rx="4.5"/>
+        <path class="fl-ticks" d="M45.5 10h4M45.5 16h3M45.5 22h4M45.5 28h3M45.5 34h4M45.5 40h3"/>
+        <ellipse class="fl-glass" cx="50" cy="68" rx="25" ry="28"/>
+        <g clip-path="url(#fc)"><rect class="fl-fuel" x="20" y="78" width="60" height="30"/><path class="fl-fuelwave" d="M22 78q7-4 14 0t14 0t14 0t14 0v4H22z"/></g>
+        <circle class="bub" cx="40" cy="88" r="2"/><circle class="bub" cx="58" cy="85" r="1.5"/><circle class="bub" cx="52" cy="91" r="1.2"/>
+        <ellipse class="shine" cx="36" cy="54" rx="3" ry="6" transform="rotate(18 36 54)"/>
+        <!-- eyebrows -->
+        <g class="br-raised"><path class="ink-s" d="M36 51q5-3.5 9-1M55 50q4-2.5 9 1"/></g>
+        <g class="br-worried"><path class="ink-s" d="M36 53L45 49M55 49L64 53"/></g>
+        <g class="br-furrow"><path class="ink-s" d="M36 50L45 53M55 49q4-3 9 0"/></g>
+        <g class="br-low"><path class="ink-s" d="M37 56h8M55 56h8"/></g>
+        <!-- eyes (the .look wrapper glances) -->
+        <g class="look" id="flo-look">
+          <g class="ey-open"><g class="lid"><circle class="ink" cx="41" cy="60" r="3.3"/><circle fill="#fff" cx="42" cy="58.8" r="1"/></g><g class="lid r"><circle class="ink" cx="59" cy="60" r="3.3"/><circle fill="#fff" cx="60" cy="58.8" r="1"/></g></g>
+          <g class="ey-wide"><circle class="ink" cx="41" cy="60" r="4.8"/><circle class="ink" cx="59" cy="60" r="4.8"/><circle fill="#fff" cx="42.4" cy="58.4" r="1.5"/><circle fill="#fff" cx="60.4" cy="58.4" r="1.5"/></g>
+          <g class="ey-narrow"><ellipse class="ink" cx="41" cy="60" rx="3.6" ry="1.8"/><ellipse class="ink" cx="59" cy="60" rx="3.6" ry="1.8"/></g>
+        </g>
+        <g class="ey-arc"><path class="ink-s" d="M36.5 61.5q4.5-7 9 0M54.5 61.5q4.5-7 9 0"/></g>
+        <g class="ey-closed"><path class="ink-s" d="M36.5 60q4.5 3.5 9 0M54.5 60q4.5 3.5 9 0"/></g>
+        <!-- mouths -->
+        <path class="mo-small ink-s" d="M45 70q5 3 10 0"/>
+        <path class="mo-smile ink-s" d="M42.5 69q7.5 7 15 0"/>
+        <path class="mo-grin ink" d="M41.5 68h17q0 10-8.5 10t-8.5-10z"/>
+        <ellipse class="mo-o ink" cx="50" cy="72" rx="3.2" ry="4"/>
+        <path class="mo-flat ink-s" d="M44.5 72h11"/>
+        <path class="mo-wobbly ink-s" d="M42.5 72.5q2.5-3 5 0t5 0t5 0"/>
+        <path class="mo-frown ink-s" d="M44 74q6-5 12 0"/>
+        <!-- extras -->
+        <g class="x-blush"><ellipse cx="33.5" cy="67" rx="4.2" ry="2.8"/><ellipse cx="66.5" cy="67" rx="4.2" ry="2.8"/></g>
+        <g class="x-sparkle"><path d="M80 44l1.8 4.2 4.2 1.8-4.2 1.8L80 56l-1.8-4.2L74 50l4.2-1.8zM18 52l1.2 2.8 2.8 1.2-2.8 1.2L18 60l-1.2-2.8L14 56l2.8-1.2z"/></g>
+        <g class="x-sweat"><path d="M71 48q4 5 0 8.5t-4-3.5q0-2.5 4-5z"/></g>
+        <g class="x-tear"><path d="M35.5 65q3 4 0 7t-3.5-2.5q.5-2 3.5-4.5z"/></g>
+        <g class="x-zz"><text x="70" y="36">Z</text><text x="80" y="26" style="font-size:10px">z</text></g>
+        <g class="x-q"><text x="74" y="46">?</text></g>
+        <g class="x-bang"><text x="74" y="46">!</text></g>
+        <g class="x-dots"><circle cx="72" cy="46" r="1.8"/><circle cx="78" cy="42" r="2.2"/><circle cx="85" cy="36" r="2.8"/></g>
+      </svg></div></div></div></div><span>HSD</span></div>

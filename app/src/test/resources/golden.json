@@ -1,0 +1,238 @@
+[
+ {
+  "d": 743,
+  "T": 28.5,
+  "shown": 754.9,
+  "star": false
+ },
+ {
+  "d": 710,
+  "T": -10,
+  "missing": true
+ },
+ {
+  "d": 840,
+  "T": 80,
+  "missing": true
+ },
+ {
+  "d": 800,
+  "T": 15,
+  "shown": 800,
+  "star": false
+ },
+ {
+  "d": 799,
+  "T": 15,
+  "shown": 799,
+  "star": false
+ },
+ {
+  "d": 750,
+  "T": 15,
+  "shown": 750,
+  "star": false
+ },
+ {
+  "d": 835,
+  "T": 70,
+  "missing": true
+ },
+ {
+  "d": 720,
+  "T": 0,
+  "shown": 706.4,
+  "star": false
+ },
+ {
+  "d": 760,
+  "T": 25,
+  "shown": 768.7,
+  "star": false
+ },
+ {
+  "d": 820,
+  "T": 45.25,
+  "shown": 841,
+  "star": false
+ },
+ {
+  "d": 712,
+  "T": 79.75,
+  "shown": 769.5,
+  "star": true
+ },
+ {
+  "d": 838,
+  "T": -9.75,
+  "shown": 820.7,
+  "star": false
+ },
+ {
+  "d": 788,
+  "T": 17,
+  "shown": 789.5,
+  "star": false
+ },
+ {
+  "d": 781,
+  "T": 78.75,
+  "shown": 826.3,
+  "star": false
+ },
+ {
+  "d": 798,
+  "T": 37.75,
+  "shown": 814.3,
+  "star": false
+ },
+ {
+  "d": 823,
+  "T": 72.5,
+  "shown": 862.8,
+  "star": false
+ },
+ {
+  "d": 719,
+  "T": 79.75,
+  "shown": 774.4,
+  "star": true
+ },
+ {
+  "d": 737,
+  "T": 7.5,
+  "shown": 730.3,
+  "star": false
+ },
+ {
+  "d": 840,
+  "T": -4.75,
+  "shown": 826.2,
+  "star": false
+ },
+ {
+  "d": 760,
+  "T": -7.25,
+  "shown": 740.4,
+  "star": false
+ },
+ {
+  "d": 719,
+  "T": 50.75,
+  "shown": 750.9,
+  "star": false
+ },
+ {
+  "d": 831,
+  "T": 62.75,
+  "missing": true
+ },
+ {
+  "d": 807,
+  "T": -4.25,
+  "shown": 793,
+  "star": false
+ },
+ {
+  "d": 790,
+  "T": 34.75,
+  "shown": 804.3,
+  "star": false
+ },
+ {
+  "d": 736,
+  "T": 70.25,
+  "shown": 780.4,
+  "star": false
+ },
+ {
+  "d": 719,
+  "T": 62.25,
+  "shown": 761.1,
+  "star": true
+ },
+ {
+  "d": 729,
+  "T": -7.5,
+  "shown": 708.7,
+  "star": false
+ },
+ {
+  "d": 803,
+  "T": 56.5,
+  "shown": 832.2,
+  "star": false
+ },
+ {
+  "d": 823,
+  "T": 63.5,
+  "shown": 856.6,
+  "star": false
+ },
+ {
+  "d": 819,
+  "T": 56.75,
+  "shown": 848,
+  "star": false
+ },
+ {
+  "d": 714,
+  "T": 20.5,
+  "shown": 719,
+  "star": false
+ },
+ {
+  "d": 729,
+  "T": 49.25,
+  "shown": 759.4,
+  "star": false
+ },
+ {
+  "d": 760,
+  "T": 17,
+  "shown": 761.8,
+  "star": false
+ },
+ {
+  "d": 813,
+  "T": 18.25,
+  "shown": 815.3,
+  "star": false
+ },
+ {
+  "d": 824,
+  "T": 40.25,
+  "shown": 841.5,
+  "star": false
+ },
+ {
+  "d": 736,
+  "T": 31.5,
+  "shown": 750.7,
+  "star": false
+ },
+ {
+  "d": 785,
+  "T": 27.25,
+  "shown": 794,
+  "star": false
+ },
+ {
+  "d": 749,
+  "T": 65.5,
+  "shown": 786.9,
+  "star": false
+ },
+ {
+  "d": 788,
+  "T": 21.75,
+  "shown": 793,
+  "star": false
+ },
+ {
+  "d": 803,
+  "T": 42.75,
+  "shown": 822.7,
+  "star": false
+ }
+]

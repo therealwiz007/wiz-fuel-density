@@ -1,0 +1,7 @@
+Wiz Fuel Density 2.0:
+• New look: Forecourt Green design, with Flo the hydrometer mascot
+• Orange for MS (petrol), blue for HSD (diesel)
+• Log grouped by day, with Share today
+• Optional tanker challan check
+• Hindi labels on Hindi phones
+• Same Table 53B results as before
