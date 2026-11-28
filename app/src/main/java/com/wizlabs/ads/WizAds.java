@@ -19,9 +19,9 @@ import com.wizlabs.ads.core.ConsentManager;
  */
 public final class WizAds {
     /** Version of the shared package; matches WIZ_ADS_VERSION in WizAds.kt. */
-    public static final String WIZ_ADS_VERSION = "0.2";
+    public static final String WIZ_ADS_VERSION = "0.3";
     /** True in builds that link the ad SDK (Next-Gen GMA + UMP). */
-    public static final boolean WIZ_ADS_SDK_LINKED = true;
+    public static final boolean WIZ_ADS_SDK_LINKED = false;
 
     private static final long SESSION_GAP_MS = 30 * 60_000L;
     private static final long CONSENT_DELAY_MS = 1_500L;

@@ -1,7 +1,6 @@
 package com.wizlabs.fueldensity;
 
 import android.animation.ValueAnimator;
-import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.BroadcastReceiver;
 import android.content.Context;
@@ -16,9 +15,10 @@ import android.os.Bundle;
 import android.view.View;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
-import androidx.core.view.WindowInsetsControllerCompat;
+import androidx.activity.ComponentActivity;
+import androidx.activity.EdgeToEdge;
+import androidx.activity.SystemBarStyle;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -37,7 +37,7 @@ import com.wizlabs.update.WizUpdate;
 
 import java.util.Collections;
 
-public class MainActivity extends Activity {
+public class MainActivity extends ComponentActivity {
     private static final String SCREEN = "main";
     // In-app review thresholds (plan 2.6): 15 calculations on 4 or more active days.
     private static final int REVIEW_MIN_EVENTS = 15;
@@ -54,11 +54,14 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        // Edge-to-edge for every Android version; bar icon colours follow the page theme (applyColors).
+        EdgeToEdge.enable(this);
         super.onCreate(savedInstanceState);
-        WizAds.install(getApplicationContext(), new AdsConfig(BuildConfig.WIZ_ADS_ENABLED,
-                new AdsConfig.AdUnits(BuildConfig.AD_BANNER, null), new AdsConfig.AdCaps(),
+        // Ads-ready but ad-SDK-free (wiz-ads 0.3 --no-sdk): switched off, no units, no app ID.
+        WizAds.install(getApplicationContext(), new AdsConfig(false,
+                new AdsConfig.AdUnits("", null), new AdsConfig.AdCaps(),
                 Collections.<String>emptySet(), Collections.singleton(SCREEN),
-                BuildConfig.ADMOB_APP_ID, BuildConfig.DEBUG, 0, null));
+                "", BuildConfig.DEBUG, 0, null));
 
         // WebView on top, then the banner slot. The slot is GONE (zero height) unless an ad has
         // loaded, so with ads off the screen is the same as before.
@@ -73,8 +76,7 @@ public class MainActivity extends Activity {
         root.addView(adContainer, new LinearLayout.LayoutParams(-1, -2));
         setContentView(root);
 
-        // Keep content clear of the status and navigation bars (edge-to-edge on Android 15+).
-        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+        // Keep content clear of the status bar, navigation bar, cutout and keyboard.
         ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
             imeBottom = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom;
@@ -97,6 +99,15 @@ public class MainActivity extends Activity {
             @JavascriptInterface public void setDark(boolean dark) { runOnUiThread(() -> applyColors(dark)); }
             // Light tick for primary actions; needs no VIBRATE permission.
             @JavascriptInterface public void haptic() { runOnUiThread(() -> web.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)); }
+            // System share sheet for plain text (a reading, today's shift log, the app link).
+            @JavascriptInterface public void share(String text) {
+                if (text == null || text.isEmpty() || text.length() > 8000) return;
+                final String t = text;
+                runOnUiThread(() -> {
+                    Intent send = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, t);
+                    try { startActivity(Intent.createChooser(send, null)); } catch (ActivityNotFoundException ignored) { }
+                });
+            }
             // Use events for the review prompt. Only these three fixed names are accepted.
             @JavascriptInterface public void event(String name) {
                 if ("calc".equals(name)) WizReview.event(getApplicationContext(), "calc");
@@ -104,7 +115,7 @@ public class MainActivity extends Activity {
             }
             // Opens this app's own Play listing. Takes nothing from the page.
             @JavascriptInterface public void openListing() { runOnUiThread(MainActivity.this::openListingNow); }
-            // UMP privacy options; does nothing while ads are off.
+            // Privacy options (UMP); the SDK-free build has none, so this does nothing.
             @JavascriptInterface public void privacyOptions() { runOnUiThread(() -> WizAds.showPrivacyOptions(MainActivity.this)); }
         }, "WizAndroid");
         web.setWebViewClient(new WebViewClient() {
@@ -122,8 +133,8 @@ public class MainActivity extends Activity {
         update = new WizUpdate(this, new WizUpdate.Host() {
             @Override public UpdatePalette palette() {
                 return dark
-                        ? new UpdatePalette(0xFF151517, 0xFF242428, 0xFFF4F4F2, 0xFFB4B4BA, 0xFFFFC400, 0xFF111113, 22)
-                        : new UpdatePalette(0xFFFFFFFF, 0xFFE7E6E0, 0xFF111113, 0xFF55555C, 0xFFFFC400, 0xFF111113, 22);
+                        ? new UpdatePalette(0xFF10211F, 0xFF22403A, 0xFFECF5F1, 0xFF9DB3AA, 0xFFFFB300, 0xFF1A1200, 22)
+                        : new UpdatePalette(0xFFFFFFFF, 0xFFD6E3DD, 0xFF0F1A17, 0xFF4D5F58, 0xFFE0A000, 0xFF1A1200, 22);
             }
             @Override public boolean mayPromptNow() { return imeBottom == 0; }   // not while typing
             @Override public String appName() { return getString(R.string.app_name); }
@@ -166,7 +177,7 @@ public class MainActivity extends Activity {
             adContainer.addView(banner.view, new FrameLayout.LayoutParams(-1, -2));
             float density = getResources().getDisplayMetrics().density;
             int widthDp = Math.round(getResources().getDisplayMetrics().widthPixels / density);
-            banner.load(BuildConfig.AD_BANNER, widthDp, new BannerHost.Listener() {
+            banner.load("", widthDp, new BannerHost.Listener() {
                 @Override public void onLoaded(int heightPx) { bannerLoaded = true; syncAdVisibility(); }
                 @Override public void onFailed() { bannerLoaded = false; syncAdVisibility(); }
             });
@@ -227,13 +238,14 @@ public class MainActivity extends Activity {
     private void applyColors(boolean dark) {
         if (web == null) return;
         this.dark = dark;
-        int bg = dark ? Color.parseColor("#0B0B0C") : Color.parseColor("#F6F6F3");
+        int bg = dark ? Color.parseColor("#0B1A17") : Color.parseColor("#F3F7F5");
         web.setBackgroundColor(bg);
         if (adContainer != null) adContainer.setBackgroundColor(bg);
         getWindow().getDecorView().setBackgroundColor(bg);
-        WindowInsetsControllerCompat c = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
-        c.setAppearanceLightStatusBars(!dark);
-        c.setAppearanceLightNavigationBars(!dark);
+        // Transparent bars; icon colour (light icons on dark, dark icons on light) follows the page theme.
+        SystemBarStyle style = dark ? SystemBarStyle.dark(Color.TRANSPARENT)
+                : SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT);
+        EdgeToEdge.enable(this, style, style);
     }
 
     @Override public void onConfigurationChanged(Configuration c) {
