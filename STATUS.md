@@ -44,3 +44,9 @@
 - 2026-11-21: Submitted 9 (1.6) for review (Production, full rollout). Play quick checks (<=14 min) then auto-send. Remaining: confirm status in Publishing overview later; warning clears after rollout.
 - 2026-11-27: v1.7 (versionCode 10): Play "next release" fixes. androidx.fragment pinned 1.8.9 (+core 1.15.0); edge-to-edge now via WindowCompat/ViewCompat/WindowInsetsControllerCompat (removed setSystemUiVisibility, getSystemWindowInset*, consumeSystemWindowInsets). `gradle :app:testDebugUnitTest :app:assembleDebug` OK. Not emulator-tested. Next: CI AAB -> Haiku uploads to Production.
 - 2026-11-27: Uploaded 10 (1.7) (versionCode 10, AAB 1.5 MB, direct upload) to Production as release "10 (1.7)", full rollout, notes en-US + hi-IN. Saved, then Submit 1 change for review + Send changes for review. Review page: Ready to release, 0 devices lost, no warnings shown. Status: quick checks running (up to 14 min), then sent to Google review.
+
+## KPIs
+
+| Date | Installs (dashboard) | Install base | Crash rate | ANR rate | Avg rating | Source / gaps |
+|---|---|---|---|---|---|---|
+| 2026-12-06 | 277 | 89.6% | n/a | n/a | 5.00 | Play dashboard cards, last 28 d; crash/ANR shown as no data. Not read: 7-day stats, store performance, rating count, 1-3 star, D1/D7/D30, utm share |
