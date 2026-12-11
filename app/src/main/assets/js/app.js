@@ -364,7 +364,13 @@ let heroSeen = true;
 function heroPause() { hero.classList.toggle('paused', !heroSeen || document.hidden); }
 if ('IntersectionObserver' in window) new IntersectionObserver(es => { heroSeen = es[es.length - 1].isIntersecting; heroPause(); }).observe(hero);
 let calmTimer = 0;
-function heroWake() { hero.classList.remove('calm'); clearTimeout(calmTimer); calmTimer = setTimeout(() => hero.classList.add('calm'), 9000); }
+let idleTimer = 0;
+// 9 s untouched: the hero rests. 20 s untouched: every decorative loop rests (Flo included) until the next touch.
+function heroWake() {
+  hero.classList.remove('calm'); document.documentElement.classList.remove('calm');
+  clearTimeout(calmTimer); calmTimer = setTimeout(() => hero.classList.add('calm'), 9000);
+  clearTimeout(idleTimer); idleTimer = setTimeout(() => document.documentElement.classList.add('calm'), 20000);
+}
 ['pointerdown', 'input', 'focusin'].forEach(ev => document.addEventListener(ev, heroWake, { passive: true }));
 window.addEventListener('scroll', heroWake, { passive: true });
 heroWake();
@@ -449,4 +455,6 @@ renderHistory();
 validate();
 floIdle();
 floMotion();
+// Tell the shell the first frame is up (reportFullyDrawn).
+requestAnimationFrame(() => requestAnimationFrame(() => wizEvent('ready')));
 })();

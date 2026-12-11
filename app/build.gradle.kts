@@ -10,8 +10,8 @@ android {
         applicationId = "com.wizlabs.fueldensity"
         minSdk = 26
         targetSdk = 36
-        versionCode = 11
-        versionName = "2.0.0"
+        versionCode = 12
+        versionName = "2.1.0"
     }
 
     buildFeatures { buildConfig = true }
@@ -44,6 +44,8 @@ android {
 dependencies {
     implementation("androidx.core:core:1.15.0")
     implementation("androidx.fragment:fragment:1.8.9")
+    // Installs the baseline profile on first run (1.4.0 is the cached version).
+    implementation("androidx.profileinstaller:profileinstaller:1.4.0")
     implementation("com.google.android.play:app-update:2.1.0")
     implementation("com.google.android.play:review:2.0.2")
     // The ad SDK used to lift these; without it the offline cache needs explicit versions that have jars.

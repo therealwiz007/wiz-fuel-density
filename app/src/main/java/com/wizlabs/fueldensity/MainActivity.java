@@ -51,18 +51,13 @@ public class MainActivity extends ComponentActivity {
     private int imeBottom;
     private boolean bannerLoaded;
     private boolean pageReady;
+    private boolean extrasStarted;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         // Edge-to-edge for every Android version; bar icon colours follow the page theme (applyColors).
         EdgeToEdge.enable(this);
         super.onCreate(savedInstanceState);
-        // Ads-ready but ad-SDK-free (wiz-ads 0.3 --no-sdk): switched off, no units, no app ID.
-        WizAds.install(getApplicationContext(), new AdsConfig(false,
-                new AdsConfig.AdUnits("", null), new AdsConfig.AdCaps(),
-                Collections.<String>emptySet(), Collections.singleton(SCREEN),
-                "", BuildConfig.DEBUG, 0, null));
-
         // WebView on top, then the banner slot. The slot is GONE (zero height) unless an ad has
         // loaded, so with ads off the screen is the same as before.
         LinearLayout root = new LinearLayout(this);
@@ -93,6 +88,7 @@ public class MainActivity extends ComponentActivity {
         s.setAllowContentAccess(false);
         s.setBlockNetworkLoads(true);         // the page stays offline even though the app has INTERNET
         s.setTextZoom(100);
+        s.setOffscreenPreRaster(false);       // no hidden-tile raster work (default; kept explicit)
         applyTheme(getResources().getConfiguration());
         // Lets the page match the system bars to its own light/dark choice.
         web.addJavascriptInterface(new Object() {
@@ -110,7 +106,8 @@ public class MainActivity extends ComponentActivity {
             }
             // Use events for the review prompt. Only these three fixed names are accepted.
             @JavascriptInterface public void event(String name) {
-                if ("calc".equals(name)) WizReview.event(getApplicationContext(), "calc");
+                if ("ready".equals(name)) runOnUiThread(MainActivity.this::reportFullyDrawn);
+                else if ("calc".equals(name)) WizReview.event(getApplicationContext(), "calc");
                 else if ("copy".equals(name) || "next".equals(name)) runOnUiThread(MainActivity.this::maybeAskReview);
             }
             // Opens this app's own Play listing. Takes nothing from the page.
@@ -124,10 +121,21 @@ public class MainActivity extends ComponentActivity {
                 pageReady = true;
                 syncMotion();
                 pushAdsState();
-                web.post(MainActivity.this::maybeLoadBanner);   // after the first frame
+                web.post(() -> web.postDelayed(MainActivity.this::startExtras, 250));   // after the first frame
             }
         });
         web.loadUrl("file:///android_asset/index.html");
+    }
+
+    // Everything that is not the WebView starts after the first frame (cold-start budget).
+    private void startExtras() {
+        if (extrasStarted || isFinishing() || isDestroyed()) return;
+        extrasStarted = true;
+        // Ads-ready but ad-SDK-free (wiz-ads 0.3 --no-sdk): switched off, no units, no app ID.
+        WizAds.install(getApplicationContext(), new AdsConfig(false,
+                new AdsConfig.AdUnits("", null), new AdsConfig.AdCaps(),
+                Collections.<String>emptySet(), Collections.singleton(SCREEN),
+                "", BuildConfig.DEBUG, 0, null));
 
         WizAds.setListener(() -> runOnUiThread(() -> { pushAdsState(); maybeLoadBanner(); }));
         update = new WizUpdate(this, new WizUpdate.Host() {
@@ -143,6 +151,8 @@ public class MainActivity extends ComponentActivity {
                 return adContainer != null && adContainer.getVisibility() == View.VISIBLE ? adContainer.getHeight() : 0;
             }
         }, BuildConfig.DEBUG);
+        update.onResume();   // the activity is already resumed by now
+        maybeLoadBanner();
     }
 
     private void maybeAskReview() {
