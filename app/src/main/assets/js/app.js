@@ -353,7 +353,7 @@ window.__wizBack = function () { if (viewStack.length) { closeView(viewStack[vie
 window.__wizOpen = function (what) {
   while (viewStack.length) { const id = viewStack.pop(); $(id).hidden = true; }
   document.body.classList.remove('view-open'); backState();
-  if (what === 'history') openView('history-view');
+  if (what === 'history') openHistory();
   else if (what === 'new') { $('dens').value = ''; if (last) clearResult('ready'); validate(); $('dens').focus(); }
 };
 
