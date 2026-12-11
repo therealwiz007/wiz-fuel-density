@@ -1,12 +1,13 @@
 Privacy Policy — Wiz Fuel Density
-Effective date: 16 November 2026
+Effective date: 11 December 2026
 
 Wiz Fuel Density is an independent utility app intended to help fuel-retail users calculate fuel density corrected to 15°C.
 Information the app handles
-Every calculation works without an internet connection. Your density readings, with their date and time, and your light or dark theme choice are saved on your device, inside the app. The app has no file export. A reading leaves the app only when you copy it or share it yourself, through the share sheet or app that you choose.
+Every calculation works without an internet connection. Your density readings (up to 500, with their date and time), your settings (sounds, vibration, mascot, language, light or dark theme) and the last temperature you used are saved on your device, inside the app. The History screen can export your saved readings as a CSV file: the file is created in the app's temporary storage on your phone and leaves the app only when you pick a share target yourself. A reading also leaves the app only when you copy it or share it yourself, through the share sheet or app that you choose. An optional home-screen widget shows your last reading; it is stored on your device only.
 Collection and sharing
 The app does not require you to create an account. Your density readings and history are not sent to the developer, and the developer does not receive or sell them.
 
+"Send feedback" opens your mail app with a draft that contains the app version, Android version and device model. Nothing is sent unless you send the email yourself, and the developer then sees your email address and message.
 Your device, Android, Google Play, or any app you choose to share a reading with may process information under their own privacy policies.
 Internet permission and ads
 The app has the Internet permission. This version uses it only to let Google Play check for and deliver app updates and to show Google Play's rating card. This version does not show ads and does not send your readings, locations or any identifier to us or to an advertising service. A future version may show ads from Google AdMob; this policy will be updated before that happens.
@@ -25,4 +26,4 @@ This policy may be updated if the app's features or data practices change. The l
 Contact
 For privacy questions, email blazewizofficial@gmail.com.
 
-Change log: 16 November 2026, added Internet permission, Google Play updates and backup; removed the CSV export text (the app has no export). Previous version: 29 October 2026.
+Change log: 11 December 2026, added CSV export of the history (stays on the device until you share it), settings, the last-reading widget and Send feedback; 16 November 2026, added Internet permission, Google Play updates and backup. Previous version: 29 October 2026.

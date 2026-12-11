@@ -8,7 +8,17 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.net.Uri;
 import android.os.PowerManager;
-import android.view.HapticFeedbackConstants;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.pm.PackageManager;
+import androidx.activity.OnBackPressedCallback;
+import androidx.core.content.FileProvider;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
 import android.content.res.Configuration;
 import android.graphics.Color;
 import android.os.Bundle;
@@ -52,12 +62,30 @@ public class MainActivity extends ComponentActivity {
     private boolean bannerLoaded;
     private boolean pageReady;
     private boolean extrasStarted;
+    private WizFeel feelEngine;
+    private String pendingView;
+    private final OnBackPressedCallback backCallback = new OnBackPressedCallback(false) {
+        @Override public void handleOnBackPressed() {
+            if (web == null) { setEnabled(false); return; }
+            web.evaluateJavascript("window.__wizBack&&window.__wizBack()", v -> {
+                if (!"true".equals(v)) { setEnabled(false); getOnBackPressedDispatcher().onBackPressed(); }
+            });
+        }
+    };
+    private static final String ASTM_URL = "https://store.astm.org/";
+    private static final String FEEDBACK_TO = "blazewizofficial@gmail.com";
+    // House links (More Wiz apps). Anything else the page asks for is ignored.
+    private static final Set<String> FAMILY = new HashSet<>(Arrays.asList("com.wizlabs.wizdipcharts", "com.wizlabs.billbox",
+            "com.wizlabs.gpscamera", "com.aashi.mockgps", "com.wizlabs.pdfmaster", "com.wizlabs.photofit"));
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         // Edge-to-edge for every Android version; bar icon colours follow the page theme (applyColors).
         EdgeToEdge.enable(this);
         super.onCreate(savedInstanceState);
+        feelEngine = new WizFeel(this);
+        getOnBackPressedDispatcher().addCallback(this, backCallback);
+        readView(getIntent());
         // WebView on top, then the banner slot. The slot is GONE (zero height) unless an ad has
         // loaded, so with ads off the screen is the same as before.
         LinearLayout root = new LinearLayout(this);
@@ -93,8 +121,25 @@ public class MainActivity extends ComponentActivity {
         // Lets the page match the system bars to its own light/dark choice.
         web.addJavascriptInterface(new Object() {
             @JavascriptInterface public void setDark(boolean dark) { runOnUiThread(() -> applyColors(dark)); }
-            // Light tick for primary actions; needs no VIBRATE permission.
-            @JavascriptInterface public void haptic() { runOnUiThread(() -> web.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)); }
+            // Sound + haptic for one named moment (WizFeel checks the switches, ringer and cooldowns). Unknown names do nothing.
+            @JavascriptInterface public void feel(String slot) { runOnUiThread(() -> { if (web != null) feelEngine.feel(web, slot); }); }
+            // The page mirrors its Sounds / Vibration switches here so the shell can act without asking the page.
+            @JavascriptInterface public void setPrefs(boolean sounds, boolean vibration) { feelEngine.setPrefs(sounds, vibration); runOnUiThread(() -> { if (sounds) feelEngine.warm(); }); }
+            // CSV from the History view: written to the cache and handed to the share sheet (FileProvider, read grant only).
+            @JavascriptInterface public void shareFile(String name, String csv) { runOnUiThread(() -> shareCsv(name, csv)); }
+            // Home-screen widget "Last reading".
+            @JavascriptInterface public void lastReading(String json) {
+                if (json != null && json.length() < 400) LastReadingWidget.save(getApplicationContext(), json);
+            }
+            @JavascriptInterface public void openApp(String pkg) { if (pkg != null && FAMILY.contains(pkg)) runOnUiThread(() -> openPlay(pkg)); }
+            @JavascriptInterface public void openUrl(String url) { if (url != null && url.startsWith(ASTM_URL)) runOnUiThread(() -> view(url)); }
+            @JavascriptInterface public void openPolicy() { runOnUiThread(() -> startActivity(new Intent(MainActivity.this, PolicyActivity.class))); }
+            @JavascriptInterface public boolean feedback() { return sendFeedback(); }
+            @JavascriptInterface public String version() { return BuildConfig.VERSION_NAME + " (" + BuildConfig.VERSION_CODE + ")"; }
+            // Back closes the page's History / Settings views while one is open.
+            @JavascriptInterface public void backState(boolean open) { runOnUiThread(() -> backCallback.setEnabled(open)); }
+            // Launcher shortcut / widget target: "history" or "new", read once at start.
+            @JavascriptInterface public String initialView() { String v = pendingView; pendingView = null; return v == null ? "" : v; }
             // System share sheet for plain text (a reading, today's shift log, the app link).
             @JavascriptInterface public void share(String text) {
                 if (text == null || text.isEmpty() || text.length() > 8000) return;
@@ -159,6 +204,69 @@ public class MainActivity extends ComponentActivity {
         WizReview.maybeAsk(this, REVIEW_MIN_EVENTS, REVIEW_MIN_DAYS, WizUpdate.wasShownThisProcess());
     }
 
+    private void readView(Intent i) {
+        String v = i == null ? null : i.getStringExtra("wiz_view");
+        pendingView = "history".equals(v) || "new".equals(v) ? v : null;
+    }
+
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        readView(intent);
+        if (pendingView != null && web != null && pageReady) {
+            String v = pendingView; pendingView = null;
+            web.evaluateJavascript("window.__wizOpen&&window.__wizOpen('" + v + "')", null);
+        }
+    }
+
+    private void view(String url) {
+        try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (ActivityNotFoundException ignored) { }
+    }
+
+    private void openPlay(String pkg) {
+        try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + pkg))); }
+        catch (ActivityNotFoundException e) { view("https://play.google.com/store/apps/details?id=" + pkg); }
+    }
+
+    private void shareCsv(String name, String csv) {
+        if (name == null || csv == null || csv.length() > 2_000_000 || !name.matches("[A-Za-z0-9._-]{1,64}\\.csv")) return;
+        try {
+            File dir = new File(getCacheDir(), "exports");
+            if (!dir.isDirectory() && !dir.mkdirs()) return;
+            File[] old = dir.listFiles();
+            if (old != null) for (File f : old) //noinspection ResultOfMethodCallIgnored
+                f.delete();
+            File f = new File(dir, name);
+            try (FileOutputStream o = new FileOutputStream(f)) { o.write(csv.getBytes(StandardCharsets.UTF_8)); }
+            Uri uri = FileProvider.getUriForFile(this, getPackageName() + ".files", f);
+            Intent send = new Intent(Intent.ACTION_SEND).setType("text/csv").putExtra(Intent.EXTRA_STREAM, uri)
+                    .putExtra(Intent.EXTRA_SUBJECT, name).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            send.setClipData(ClipData.newRawUri(name, uri));
+            startActivity(Intent.createChooser(send, getString(R.string.share_csv_title)));
+        } catch (Exception ignored) { }
+    }
+
+    // Mail draft with the app version, Android version and device model only (no IDs, no logs). No mail app: copy the address.
+    private boolean sendFeedback() {
+        String body = getString(R.string.feedback_body, BuildConfig.VERSION_NAME + " (" + BuildConfig.VERSION_CODE + ")",
+                android.os.Build.VERSION.RELEASE + " (API " + android.os.Build.VERSION.SDK_INT + ")",
+                android.os.Build.MANUFACTURER + " " + android.os.Build.MODEL);
+        Intent mail = new Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:" + FEEDBACK_TO))
+                .putExtra(Intent.EXTRA_SUBJECT, getString(R.string.feedback_subject, BuildConfig.VERSION_NAME))
+                .putExtra(Intent.EXTRA_TEXT, body);
+        if (getPackageManager().queryIntentActivities(mail, PackageManager.MATCH_DEFAULT_ONLY).isEmpty()) {
+            runOnUiThread(() -> {
+                ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                if (cm != null) cm.setPrimaryClip(ClipData.newPlainText("email", FEEDBACK_TO));
+            });
+            return false;
+        }
+        runOnUiThread(() -> {
+            try { startActivity(Intent.createChooser(mail, getString(R.string.feedback_chooser))); } catch (ActivityNotFoundException ignored) { }
+        });
+        return true;
+    }
+
     private void openListingNow() {
         String pkg = getPackageName();
         try {
@@ -221,6 +329,7 @@ public class MainActivity extends ComponentActivity {
     @Override protected void onResume() {
         super.onResume();
         if (web != null) { web.onResume(); web.resumeTimers(); }
+        if (feelEngine != null) feelEngine.warm();
         if (update != null) update.onResume();
         IntentFilter f = new IntentFilter(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED);
         if (android.os.Build.VERSION.SDK_INT >= 33) registerReceiver(powerReceiver, f, Context.RECEIVER_NOT_EXPORTED);
@@ -237,6 +346,7 @@ public class MainActivity extends ComponentActivity {
     }
 
     @Override protected void onStop() {
+        if (feelEngine != null) feelEngine.release();   // nothing stays loaded in the background
         WizAds.onActivityStop();
         super.onStop();
     }

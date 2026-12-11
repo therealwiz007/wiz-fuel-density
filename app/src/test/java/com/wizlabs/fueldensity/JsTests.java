@@ -8,7 +8,7 @@ import java.util.concurrent.TimeUnit;
 import org.junit.Assume;
 import org.junit.Test;
 
-/** Runs the node tests for the page logic (product boundaries, Flo's brain) when node is installed. */
+/** Runs the node tests for the page logic (product boundaries, Flo's brain, history + CSV, settings + Hindi) when node is installed. */
 public class JsTests {
     private static String node() {
         for (String c : new String[]{"/usr/local/bin/node", "/opt/homebrew/bin/node", "/usr/bin/node", "node"}) {
@@ -30,4 +30,6 @@ public class JsTests {
 
     @Test public void goldenAndProductBoundaries() throws Exception { run("golden.test.js"); }
     @Test public void floBrain() throws Exception { run("flo-brain.test.js"); }
+    @Test public void historyAndCsv() throws Exception { run("history.test.js"); }
+    @Test public void prefsAndHindi() throws Exception { run("prefs.test.js"); }
 }

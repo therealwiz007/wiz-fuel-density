@@ -23,4 +23,10 @@ assert.strictEqual(B.idle(s({ typing: true })).emotion, 'curious');
 Object.values(B.LINES).forEach(l => assert(l.length <= 50, l));
 assert(new Set(B.TAPS.map(t => t.action)).size >= 4);
 for (let i = 0; i < 12; i++) assert.notStrictEqual(B.tap(i).action, B.tap(i + 1).action);
+// 2.1.0 peak moment: an in-range result makes Flo proud with the in-range line (<= 60 chars)
+const ir = B.react('calculate', s({ hasResult: true, inRange: true }));
+assert.deepStrictEqual([ir.emotion, ir.action, ir.line], ['proud', 'bounce', 'In range. Good to record.']);
+assert.strictEqual(B.idle(s({ hasResult: true, inRange: true })).line, 'In range. Good to record.');
+assert.strictEqual(B.idle(s({ hasResult: true })).line, '');
+assert(B.LINES.inRange.length <= 60);
 console.log('flo brain ok');
