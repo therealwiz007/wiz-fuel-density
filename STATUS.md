@@ -18,8 +18,11 @@ AGP 8.9.2 kept (one online warm-up build); profileinstaller 1.4.0 (1.4.1 uncache
 - Contrast: ink-3 #5F716A on white 5.18, on #E8F0EC 4.46 (hint text only), #86A096 on #10211F 5.94, on #173029 5.02, #0F6B4F on white 6.49, #2ECC8F on #10211F 8.06.
 - Evidence: store-assets/PRE_PUBLISH_CHECK.md, POLICY_CHECK.md, SONNET_TO_HAIKU.md.
 
+### QA evidence (round 1)
+`store-assets/qa/2026-12-11/` (16 shots, 0.5 scale): main MS/HSD, History, CSV share sheet, Settings top/bottom, Hindi main + History, Show Flo off, font 2.0, widget, shortcuts, update card, Send feedback fallback toast, in-app policy, New reading shortcut. Install checks: release lastUpdateTime 2026-12-11 22:17:18, debug 22:22:02, both versionCode=12 versionName=2.1.0. Known cosmetic: in-app policy page status-bar clock invisible under dark system theme.
+
 ### NOT DONE / NOT TESTED
-Send feedback draft, in-app policy screen, New reading shortcut, review flow, API 26, landscape/tablet, TalkBack, airplane, 10-min memory, sound audition, premium-bar comparison, store assets (user rule), CI AAB and Play (Haiku).
+Real mail draft (no mail app on emulator), review flow, API 26, landscape/tablet, TalkBack, airplane, 10-min memory, sound audition, premium-bar comparison, store assets (user rule), CI AAB and Play (Haiku).
 
 
 ## 2026-11-28 — v2.0.0 (versionCode 11) redesign (branch `redesign/wiz-fuel-density-v2.0.0`)

@@ -1,6 +1,6 @@
 # PRE_PUBLISH_CHECK: Wiz Fuel Density 2.1.0 (12), branch feat/fuel-density-2.1.0
 
-Filled by Sonnet 2026-12-11. Emulator wiz35 (API 35). Installed-build check (user rule): `versionCode=12 / versionName=2.1.0 / lastUpdateTime=2026-12-11 22:11:45` (release, final); debug install 22:09:17 same version.
+Filled by Sonnet 2026-12-11. Emulator wiz35 (API 35). QA shots (0.5 scale, release build): `store-assets/qa/2026-12-11/`. Fresh install check before the shots: `versionCode=12 / versionName=2.1.0 / lastUpdateTime=2026-12-11 22:17:18` (release); debug build for the update card: `lastUpdateTime=2026-12-11 22:22:02`. Earlier check (user rule): `versionCode=12 / versionName=2.1.0 / lastUpdateTime=2026-12-11 22:11:45` (release, final); debug install 22:09:17 same version.
 
 # Wiz pre-publish checklist (every app, every release)
 
@@ -166,3 +166,9 @@ Every check in publish order. Rules live in `WIZAPPS_PLAN.md` (section in bracke
 - 2026-12-05: created from the plan (S1–S10 + S2h, screen craft, landmarks, Play Console findings); S6 split into S6a/S6b/S6c; update popup English only; Step 0 one-session run.
 - 2026-12-05: plan optimised for millions of installs: S11 retention, S12 share + family, premium bar, Wiz Kit, read map, niche ≥15/20, large screens, LiveOps + A/B; lines shortened to pointers; section numbers updated.
 - 2026-12-05: S6c rating: 30-day gap, per-app success tier (5 / 2), "Send feedback" row. Step 3 tiered (Full release = all rows, regular update = 1–3 rows + S10, debt forces a Full after 3). Step 13 KPI pull by Haiku every 7 days.
+
+
+## Round 1 evidence (2026-12-11, files in `store-assets/qa/2026-12-11/`)
+- 00-home, 01-main-ms-inrange (MS 754.9 + "In range. Good to record."), 02-main-hsd-dark (HSD 844.3), 03-history (chips + MS/HSD averages), 04-csv-share-sheet (wiz-fuel-density-2026-12-11.csv), 05-settings-top, 06-settings-bottom (More Wiz apps, Dip Charts first; ASTM link; Version 2.1.0 (12)), 09-hindi-main, 10-hindi-history, 11-show-flo-off, 12-font2-history, 13-shortcut-new-reading (via real launcher shortcut; density field focused, temperature 28.5 resumed), 14-widget-home (HSD 844.3 kg/m3), 15-shortcuts-longpress ("New density reading", "Reading history"), 16-update-card.
+- Previously NOT TESTED, now PASS: Send feedback (no mail app on the emulator: toast "No mail app found. Address copied." = 07-send-feedback; real mail draft still NOT TESTED), in-app Privacy policy (08-privacy-policy-inapp, PolicyActivity, effective 11 December 2026), "New reading" shortcut (13).
+- Notes: font 2.0 shot shows only the system bar growing; WebView content ignores system font scale (setTextZoom(100), by design, pre-existing). In-app policy page is always light; with a dark system theme the status-bar clock is not visible on it (cosmetic, logged for next release).
