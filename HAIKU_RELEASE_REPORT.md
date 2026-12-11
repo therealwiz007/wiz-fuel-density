@@ -1,3 +1,42 @@
+# Haiku release report: Wiz Fuel Density 2.1.0 (12)
+
+Date: 2026-12-11
+
+## Result
+- SENT to Google Play review: Production, release `12 (2.1.0)`, staged rollout 20 %.
+- Publishing overview "Changes in review": one row only, `Production / 12 (2.1.0) / Start staged rollout at 20%`. No listing, graphics, title, icon or data-safety changes. Nothing about 11 (2.0.0) in the submit list.
+- Sent once (confirm dialog "Send 1 change for review" -> "Send changes for review").
+- Quick checks were still running at the time of the read ("Up to 14 minutes remaining"); rows in review after send.
+
+## Pre-send re-check (PRE_PUBLISH_CHECK.md, accepted items per Opus)
+- Branch `feat/fuel-density-2.1.0` @ `a14103e` (ink-3 contrast fix 5.43:1); merged to `main` with `--no-ff` as `35cff0b` (pushed, `3da350e..35cff0b`).
+- Local offline build: `:app:testDebugUnitTest` 34 tests, 0 failures, 0 errors, 0 skipped (XML counts); `:app:assembleRelease` BUILD SUCCESSFUL, `app-release-unsigned.apk` 633,061 B. lintVital excluded (lint-gradle not in offline cache).
+- Local toolchain used: ANDROID_HOME/SDK_ROOT `C:\Users\theaa\tools\sdk`, JAVA_HOME `C:\Users\theaa\tools\jdk\jdk-17.0.21.1+2`, Gradle 8.11.1 from `C:\Users\theaa\tools\gradle`. `local.properties` (Mac sdk.dir) was not edited.
+- Open items accepted by Opus, logged in STATUS.md with "planned 2.2.0": premium bar, 10-min memory growth, low storage, rotate mid-task, mascot 10 s recording, font 2.0.
+
+## CI and AAB
+- CI: "Build Wiz Fuel Density" run 48830853586 on `main`, headSha `35cff0b`, conclusion success.
+- AAB: `dist/ci/Wiz Fuel Density (2.1.0) AAB/Wiz Fuel Density (2.1.0).aab`, 744,945 B (gitignored `dist/`). Uploaded to Play as `12 (2.1.0)` (727 KB shown in Play).
+- Signer: `CN=Wiz Labs, OU=Wiz Labs, O=Wiz Labs, L=Ambala, ST=Haryana, C=IN` (jarsigner verify).
+- versionCode 12, versionName 2.1.0 (aapt2 on the CI APK `dist/ci/Wiz Fuel Density (2.1.0) APK/...apk`, same build). Play bundle row: 12 (2.1.0), API 26+, target SDK 36, 4 screen layouts, ABIs All.
+
+## Play Console (dev account 5669646636695105274, app 4972986592084220679)
+- Profile: Chrome Wiz Dev `0b464a84-c774-41d6-ad53-0b962fb0e7cd`. Signed-in Google account for that profile is theaashishaggarwal@gmail.com. Picked developer "Wiz Labs" (URL confirms dev account).
+- Policy status (account): "No issues found with your developer account". Policy tasks: Wiz Photo Fit (1 issue, changes in review), Wiz DNS Changer (deleted, 1 issue). Fuel Density not in the list.
+- Publishing overview before the release: no staged rows, managed publishing off, last published 2026-11-28.
+- Production before the release: 11 (2.0.0) "Available on Google Play", released 2026-11-28 09:39 (LIVE, not a draft); 10 (1.7) replaced 2026-11-28 09:39; 9 (1.6) and 8 (1.5) replaced earlier. Track summary: Active, 178 countries/regions, 370 installs.
+- Release created with "Create new release" on Production. Bundle 11 (2.0.0) listed under "Not included"; only bundle 12 included.
+- Release notes: en-US and hi-IN, from `fastlane/metadata/android/{en-US,hi-IN}/changelogs/12.txt` ("2 of 2 languages").
+- Staged roll-out percentage: 20 % (74 installs targeted; country availability: all targeted countries). Preview step: no supported-device changes except "Total devices supported by this release" (Phone 11,704; Tablet 6,623).
+- Saved, then Publishing overview: "Changes not yet submitted for review": 1 change. Sent via "Send changes for review". After send: "Changes in review": Production / 12 (2.1.0) / Start staged rollout at 20%.
+
+## Next
+- Check review result around 2026-12-18 (Publishing overview / Submission activity).
+- After approval: 100 % three days later if vitals are clean (crash/ANR, rating). Record the date in WIZAPPS_PUBLISHED.md.
+- Next release (only if the user allows listing changes): listing "last 50 calculations" -> 500; WebView textZoom / font scale; dark-theme policy page.
+
+---
+
 # Haiku release report: Wiz Fuel Density 2.0.0 (11)
 
 Date: 2026-11-28
