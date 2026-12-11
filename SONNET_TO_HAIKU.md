@@ -1,25 +1,34 @@
-# SONNET → HAIKU handoff — Wiz Fuel Density 2.0.0 (11)
+# SONNET_TO_HAIKU: Wiz Fuel Density 2.1.0 (12)
 
-**User master rule (2026-11-28): No ASO change, no launcher icon/name change, no screenshots; only visual improvements in the app.** Haiku must NOT change listing text, icon, feature graphic or screenshots in Play Console. Only upload the AAB + release notes.
+- Branch: `feat/fuel-density-2.1.0` (from main 3da350e). SHA: see `git log -1` on the branch (docs commit on top of c3a7a1b). Not merged.
+- applicationId com.wizlabs.fueldensity; versionName 2.1.0, versionCode 12 (previous Play 2.0.0 (11) = unsent draft); minSdk 26, target/compile 36.
+- Signing: common key via CI secrets (names only: see .github/workflows, unchanged). Never printed or touched.
+- SDKs: new dependency androidx.profileinstaller 1.4.0 only; wiz-update synced from master 1.2; ads stub OFF, no ad SDK.
 
-| Field | Content |
-|---|---|
-| Implementation summary | Page redesign "Forecourt Green" (§9–12), mascot Flo (§13–14, inline SVG + CSS, brain `js/flo-brain.js`), fuel colour code §10A, shift log N4, challan check N5, split page N3, Hindi labels N7, ads-SDK-free N6, edge-to-edge rule 11. Table 53B data and results unchanged. |
-| Branch + SHA | `redesign/wiz-fuel-density-v2.0.0` @ code commit `d7eadd3` (docs commit follows on the same branch; use branch tip) |
-| Modified files |  35 files changed, 2357 insertions(+), 776 deletions(-) (see `git diff --stat main...HEAD`) |
-| New assets | `app/src/main/assets/{css/app.css,js/*,img/flo.svg}`, `store-assets/mascot/{flo.svg,flo-512.png,flo-1024.png}`, `store-assets/qa/{emotion-sheet.png,2026-11-28/*.png}`, `tools/inter-subset.woff2`. **Not replaced (master rule):** launcher icon, `icon-512.png`, feature graphics, `phone-*.png`. No monochrome layer added. |
-| Architecture | Java + WebView (`file:///android_asset/index.html`, network blocked). `MainActivity extends ComponentActivity`, `EdgeToEdge.enable`, insets listener, bridge: setDark/haptic/event/share/openListing/privacyOptions. |
-| Application ID | com.wizlabs.fueldensity |
-| Version | 2.0.0 / 11 |
-| SDKs | min 26 · target 36 · compile 36 |
-| Signing | CI secrets KEYSTORE_FILE/KEYSTORE_PASSWORD/KEY_ALIAS/KEY_PASSWORD via `RELEASE_STORE_FILE` env in `app/build.gradle.kts` + `.github/workflows/android.yml`. Local release build is unsigned. Untouched. |
-| Build results | `gradle --offline :app:testDebugUnitTest :app:assembleRelease` PASS; release APK (unsigned) 517,752 bytes |
-| Test results | 32 JUnit tests, 0 failures (golden 40/40, product boundaries, Flo brain via node, ads SDK-free, update policies). Emulator (wiz35 API 35, debug): open/calculate/dark/invalid/keyboard PASS. See STATUS.md for NOT TESTED list (3-button nav, landscape, tablet, TalkBack, font scale, RTL, old API, offline mode, device Hindi, share sheet, backup restore). Cold start 4–6 s on emulator (target ≤900 ms NOT verified). Idle CPU ≈3 % emulator after reducing Flo bob. |
-| Acceptance (§25) | F1–F9: F1 F2 F4 F5 F6 F7 F9 not regressed in code, F1/F2 golden PASS; F3 Copy/Next emulator-untested, Share now native sheet NOT TESTED; F8 backup keys unchanged (same localStorage key) · N3 PASS · N4 PASS (browser) · N5 PASS (browser) · N7 code present, device NOT TESTED · §10A PASS (tint, chip, log chip, share text, mismatch warning) · No ad SDK PASS (0 hits, dependencies clean) · logo unchanged PASS; monochrome NOT DONE (master rule); screenshots/feature graphics NOT DONE (master rule) · rule 11 grep = 0 PASS · §19 partially measured; APK ≤2.5 MB PASS |
-| Permissions diff | Same as 1.7 merged manifest minus anything the ad SDK merged: INTERNET, ACCESS_NETWORK_STATE; AD_ID and ACCESS_ADSERVICES_* removed. |
-| Data collected/shared | Readings stay on device (WebView localStorage, Auto Backup). Play update/review API only. No ad SDK, no advertising ID. Data safety: draft from code; removing the ad SDK may remove Device-ID/Diagnostics answers. |
-| Privacy policy | https://therealwiz007.github.io/wiz-fuel-density/ ; data handling unchanged, both copies already say no ads are shown; not edited. |
-| ASO content | **Unchanged** (`fastlane/metadata/android/*/{title,short_description,full_description}.txt`). Release notes: `changelogs/11.txt` en-US (273 chars), hi-IN (281 chars). |
-| Known issues | Fonts/animation only verified on emulator; Hindi translations machine-made; Play deprecated-API scan may still list androidx.activity EdgeToEdge (LIBRARY-INTERNAL). |
-| Release instructions | Production draft, release name `11 (2.0.0)`, notes from changelogs/11.txt. Re-check Data safety, Ads = No, Play vitals memory hints (bitmap hint should vanish with the ad SDK). Production rollout needs the user's yes. |
-| Decisions taken | See STATUS.md "Decisions taken". |
+## Changes
+Speed (deferred scripts/fonts, ads+update after first frame, baseline profile, reportFullyDrawn), History view (chips, per-day averages, 500 log) + CSV export via share sheet, Settings sheet (Sounds OFF, Vibration ON, Show Flo ON, Theme, Language EN/HI, Rate, Send feedback, privacy policy in-app, More Wiz apps), WizFeel sounds + haptics (16 OGG, 76 KB), Flo "In range. Good to record." + mascot toggle, full Hindi parity (values-hi + i18n), share footer with referrer link, last-reading widget, shortcuts New reading/History, last temperature resumes, privacy policy updated, Pages site counts 50 -> 500, unused img/flo.svg deleted, wiz-update bottom card (old repo copy was a centred dialog with Hindi lines).
+
+## git diff --stat 3da350e...HEAD (tail)
+ 66 files changed, 1386 insertions(+), 199 deletions(-)
+
+New assets: res/raw/sfx_*.ogg (16), assets/img/family/*.webp (6), assets/css/font.css, js/history.js, js/prefs.js, privacy-policy.html (assets copy), tests + csv-golden. Deleted: assets/img/flo.svg. Replaced: update package (wiz-update 1.2).
+
+## Build and tests
+`gradle --offline --no-daemon :app:testDebugUnitTest :app:assembleRelease` (plus `-x lintVitalAnalyzeRelease -x lintVitalReportRelease -x lintVitalRelease` locally: lint-gradle not in offline cache; CI has network). PASS: 34 tests / 0 failed (AdsSdkFree 2, AdGateJava 3, DensityTable 2, JsTests 4, ReviewPolicy 11, UpdatePolicy 12). Golden 40/40 byte-identical. Release APK (unsigned) 633,089 B (0.6 MB).
+
+## Emulator (wiz35, API 35, release build debug-signed locally, dumpsys: versionCode=12 versionName=2.1.0 lastUpdateTime=2026-12-11 22:11:45)
+PASS: calculate + in-range line, History, CSV share sheet, Settings, Hindi switch, Show Flo off, persistence, temperature resume, History shortcut deep link, widget added and shows MS 754.9, update card (fake update), idle CPU 0.0 %, jank 3.25 %, cold start median ~750 ms (before ~720 ms: no gain on emulator, target <1 s met), History at font scale 2.0 (WebView ignores system font scale by design).
+NOT TESTED: Send feedback draft, in-app policy screen, "New reading" shortcut, review flow, API 26, landscape/tablet, TalkBack, airplane, 10-min memory, sound audition. Evidence: store-assets/PRE_PUBLISH_CHECK.md, STATUS.md.
+
+## Permissions diff: none added. Data collected/shared: none (CSV only on user share).
+## Privacy URL: https://therealwiz007.github.io/wiz-fuel-density/privacy-policy.html (repo root + assets copies both updated; Pages updates on merge).
+## Listing: untouched (user rule). Known issue: listing says "last 50 calculations", app keeps 500.
+
+## Release instructions
+Production, release name `12 (2.1.0)`, replace unsent draft 11 with 12, staged 20 %, 100 % after 3 clean days. Notes: fastlane/metadata/android/en-US/changelogs/12.txt and hi-IN/changelogs/12.txt. Data safety unchanged. Do not touch listing, graphics, icon or title. Start only after Opus clears store-assets/POLICY_CHECK.md.
+
+## Decisions
+AGP stays 8.9.2; profileinstaller 1.4.0 (1.4.1 uncached); haptics via View constants (no VIBRATE); Flo in-range = product found, not extrapolated, no observed/15C disagreement; review tier N=2 on copy/share; ASTM link now via openUrl (target=_blank was broken); CSV uses ASCII footer; audit claim that Pages privacy link points to Mock GPS was wrong (no change); notifications skipped per handoff.
+
+## sound-kit changes (D:\Claude Code\wiz-labs-handoff\sound-kit)
+presets/fueldensity.json committed. recipes.py gained functions _bloop, f_toggle_on, f_toggle_off, f_pop, f_delete, f_error, f_success, f_in_range, f_voice, f_happy, f_surprised, f_worried, f_sleepy, f_dizzy, f_signature; recipes.py also has unrelated user edits so it is NOT committed: Opus please review and commit.

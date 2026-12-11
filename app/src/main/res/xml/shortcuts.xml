@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="new_reading"
+        android:enabled="true"
+        android:icon="@mipmap/wiz_fuel_density_icon"
+        android:shortcutShortLabel="@string/shortcut_new_short"
+        android:shortcutLongLabel="@string/shortcut_new_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.wizlabs.fueldensity"
+            android:targetClass="com.wizlabs.fueldensity.MainActivity">
+            <extra android:name="wiz_view" android:value="new" />
+        </intent>
+    </shortcut>
+    <shortcut
+        android:shortcutId="history"
+        android:enabled="true"
+        android:icon="@mipmap/wiz_fuel_density_icon"
+        android:shortcutShortLabel="@string/shortcut_history_short"
+        android:shortcutLongLabel="@string/shortcut_history_long">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.wizlabs.fueldensity"
+            android:targetClass="com.wizlabs.fueldensity.MainActivity">
+            <extra android:name="wiz_view" android:value="history" />
+        </intent>
+    </shortcut>
+</shortcuts>

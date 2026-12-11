@@ -1,0 +1,20 @@
+<resources>
+    <string name="app_name">Wiz Fuel Density</string>
+    <string name="share_title">शेयर करें</string>
+    <string name="share_csv_title">रीडिंग शेयर करें (CSV)</string>
+    <string name="policy_title">प्राइवेसी पॉलिसी</string>
+    <string name="widget_label">आख़िरी रीडिंग</string>
+    <string name="widget_desc">15 °C पर आपकी आख़िरी डेंसिटी रीडिंग। ऐप खोलने के लिए दबाएँ।</string>
+    <string name="widget_empty">अभी कोई रीडिंग नहीं</string>
+    <string name="widget_empty_sub">गणना के लिए दबाएँ</string>
+    <string name="shortcut_new_short">नई रीडिंग</string>
+    <string name="shortcut_new_long">नई डेंसिटी रीडिंग</string>
+    <string name="shortcut_history_short">हिस्ट्री</string>
+    <string name="shortcut_history_long">रीडिंग हिस्ट्री</string>
+    <string name="feedback_subject">Wiz Fuel Density %1$s फ़ीडबैक</string>
+    <string name="feedback_body">ऐप संस्करण: %1$s\nAndroid: %2$s\nडिवाइस: %3$s\n\nआपका संदेश:\n</string>
+    <string name="feedback_chooser">फ़ीडबैक भेजें</string>
+    <string name="feedback_copied">कोई मेल ऐप नहीं मिला। पता कॉपी हुआ।</string>
+    <string name="fuel_ms">MS</string>
+    <string name="fuel_hsd">HSD</string>
+</resources>

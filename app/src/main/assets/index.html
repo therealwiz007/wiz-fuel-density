@@ -2,6 +2,14 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="light dark">
 <title>Wiz Fuel Density</title>
 <link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/font.css" media="print" onload="this.media='all'">
+<script defer src="js/density-data.js"></script>
+<script defer src="js/density.js"></script>
+<script defer src="js/history.js"></script>
+<script defer src="js/prefs.js"></script>
+<script defer src="js/flo-brain.js"></script>
+<script defer src="js/i18n.js"></script>
+<script defer src="js/app.js"></script>
 </head><body>
 <div class="app">
   <header class="bar" style="--i:0">
@@ -52,28 +60,30 @@
       <button class="ghost press" id="menu-toggle" type="button" aria-label="More options" data-i-aria="more" aria-expanded="false" aria-controls="menu"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="19" r="1.2"/></svg></button>
       <nav class="menu" id="menu" aria-label="App menu">
         <button id="share-app" type="button"><svg class="i" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span data-i="shareApp">Share app</span></button>
+        <button id="menu-history" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5"/><path d="M3.5 4v4.5H8M12 7.5V12l3 2"/></svg><span data-i="menuHistory">History</span></button>
+        <button id="menu-settings" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg><span data-i="menuSettings">Settings</span></button>
         <a href="https://store.astm.org/d1250-80r02.html" target="_blank" rel="noopener noreferrer"><svg class="i" viewBox="0 0 24 24"><path d="M4 4h11l5 5v11H4z"/><path d="M15 4v5h5"/></svg><span data-i="astm">ASTM Table 53B reference</span></a>
         <button id="rate-app" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.25 4.1 1 5.8L12 16.9l-5.25 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg><span data-i="rate">Rate app</span></button>
         <button id="privacy-options" type="button" hidden><svg class="i" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/></svg><span data-i="privacy">Privacy options</span></button>
-        <p class="about" data-i="about">Wiz Fuel Density · based on ASTM D1250 Table 53B. Also from Wiz Labs: Wiz Dip Charts (Google Play).</p>
+        <p class="about" data-i="about">Wiz Fuel Density · based on ASTM D1250 Table 53B. Not affiliated with IOCL, BPCL, HPCL or ASTM.</p>
       </nav>
     </div>
   </header>
 
-  <div class="bubble" id="bubble" hidden><span id="flo-line" role="status" aria-live="polite"></span><button class="x press" id="bubble-x" type="button" aria-label="Dismiss"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="bubble" id="bubble" hidden><span id="flo-line" role="status" aria-live="polite"></span><button class="x press" id="bubble-x" type="button" aria-label="Dismiss" data-i-aria="dismiss"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 
   <div class="col">
     <div class="card inputs" style="--i:1">
       <form id="form" autocomplete="off" novalidate>
         <div class="field" id="f-dens">
-          <div class="f-top"><label for="dens" data-i="obsDens">Observed density</label><span class="range">710 to 840</span></div>
+          <div class="f-top"><label for="dens" data-i="obsDens">Observed density</label><span class="range" data-i="rngDens">710 to 840</span></div>
           <div class="f-row"><input id="dens" inputmode="numeric" pattern="[0-9]*" type="text" enterkeyhint="next" placeholder="743" aria-describedby="dens-range"><span class="unit">kg/m³</span></div>
-          <span class="sr" id="dens-range">Allowed range 710 to 840 kilograms per cubic metre</span>
+          <span class="sr" id="dens-range" data-i="rngDensSr">Allowed range 710 to 840 kilograms per cubic metre</span>
         </div>
         <div class="field" id="f-temp">
-          <div class="f-top"><label for="temp" data-i="temp">Temperature</label><span class="range">−10 to 80</span></div>
+          <div class="f-top"><label for="temp" data-i="temp">Temperature</label><span class="range" data-i="rngTemp">−10 to 80</span></div>
           <div class="f-row"><input id="temp" inputmode="decimal" type="text" enterkeyhint="done" placeholder="28.5" aria-describedby="temp-range"><span class="unit">°C</span></div>
-          <span class="sr" id="temp-range">Allowed range −10 to 80 degrees Celsius</span>
+          <span class="sr" id="temp-range" data-i="rngTempSr">Allowed range −10 to 80 degrees Celsius</span>
         </div>
         <div class="field ch-field" id="f-ch" hidden>
           <div class="f-top"><label for="challan" data-i="challanLabel">Challan density @15 °C</label><span class="range">kg/m³</span></div>
@@ -129,7 +139,7 @@
     </section>
 
     <section class="card log" aria-labelledby="log-title" style="--i:4">
-      <div class="log-head"><h2 id="log-title"><span data-i="log">Log</span><span id="log-count"></span></h2><button class="link press" id="clear-log" type="button" hidden data-i="clearAll">Clear all</button></div>
+      <div class="log-head"><h2 id="log-title"><span data-i="log">Log</span><span id="log-count"></span></h2><span class="log-actions"><button class="link press" id="open-history" type="button" hidden data-i="histLink">History</button><button class="link press" id="clear-log" type="button" hidden data-i="clearAll">Clear all</button></span></div>
       <div class="filter" id="filter" hidden role="group" aria-label="Filter log">
         <button type="button" class="press" data-f="all" aria-pressed="true" data-i="all">All</button><button type="button" class="press" data-f="MS" aria-pressed="false">MS</button><button type="button" class="press" data-f="HSD" aria-pressed="false">HSD</button>
       </div>
@@ -145,10 +155,47 @@
 
   <p class="foot" style="--i:5" data-i="foot">ASTM D1250 Table 53B · Check results against your approved table before official use.</p>
 </div>
+
+<section class="view" id="history-view" hidden role="dialog" aria-modal="true" aria-labelledby="hv-title">
+  <div class="v-bar"><button class="ghost press" id="hv-back" type="button" aria-label="Back" data-i-aria="back"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="hv-title" data-i="histTitle">History</h2><button class="act strong press" id="hv-export" type="button"><svg class="i" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><span data-i="exportCsv">Export CSV</span></button></div>
+  <div class="v-body">
+    <div class="chips" id="hv-range" role="group" aria-label="Date range" data-i-aria="histRange"><button type="button" class="press" data-r="today" data-i="rToday">Today</button><button type="button" class="press" data-r="7d" data-i="r7">7 days</button><button type="button" class="press" data-r="30d" data-i="r30">30 days</button><button type="button" class="press" data-r="all" data-i="rAll">All</button></div>
+    <div class="chips" id="hv-fuel" role="group" aria-label="Fuel" data-i-aria="histFuel"><button type="button" class="press" data-f="all" data-i="all">All</button><button type="button" class="press" data-f="MS">MS</button><button type="button" class="press" data-f="HSD">HSD</button></div>
+    <p class="hv-sum" id="hv-sum" role="status" aria-live="polite"></p>
+    <div id="hv-list"></div>
+    <p class="foot" data-i="sDisclaimer">Not affiliated with IOCL, BPCL, HPCL or ASTM. Check results against your approved table before official use.</p>
+    <p class="foot" data-i="csvNote">The CSV stays on your phone until you share it.</p>
+  </div>
+</section>
+<section class="view" id="settings-view" hidden role="dialog" aria-modal="true" aria-labelledby="sv-title">
+  <div class="v-bar"><button class="ghost press" id="sv-back" type="button" aria-label="Back" data-i-aria="back"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="sv-title" data-i="setTitle">Settings</h2></div>
+  <div class="v-body">
+    <div class="card s-card">
+      <div class="s-row"><div class="s-txt"><span class="s-t" id="sw-sounds-l" data-i="sSounds">Sounds</span><span class="s-s" data-i="sSoundsSub"></span></div><button class="switch press" id="sw-sounds" type="button" role="switch" aria-checked="false" aria-labelledby="sw-sounds-l"><span class="knob"></span></button></div>
+      <div class="s-row"><div class="s-txt"><span class="s-t" id="sw-vib-l" data-i="sVib">Vibration</span><span class="s-s" data-i="sVibSub"></span></div><button class="switch press" id="sw-vib" type="button" role="switch" aria-checked="true" aria-labelledby="sw-vib-l"><span class="knob"></span></button></div>
+      <div class="s-row"><div class="s-txt"><span class="s-t" id="sw-mascot-l" data-i="sMascot">Show Flo</span><span class="s-s" data-i="sMascotSub"></span></div><button class="switch press" id="sw-mascot" type="button" role="switch" aria-checked="true" aria-labelledby="sw-mascot-l"><span class="knob"></span></button></div>
+    </div>
+    <div class="card s-card">
+      <div class="s-row col"><span class="s-t" data-i="sTheme">Theme</span><div class="seg" id="seg-theme" role="radiogroup" aria-label="Theme" data-i-aria="sTheme"><button type="button" class="press" role="radio" data-v="system" data-i="thSystem">System</button><button type="button" class="press" role="radio" data-v="light" data-i="thLight">Light</button><button type="button" class="press" role="radio" data-v="dark" data-i="thDark">Dark</button></div></div>
+      <div class="s-row col"><span class="s-t" data-i="sLang">Language</span><div class="seg" id="seg-lang" role="radiogroup" aria-label="Language" data-i-aria="sLang"><button type="button" class="press" role="radio" data-v="system" data-i="lgSystem">System</button><button type="button" class="press" role="radio" data-v="en" data-i="lgEn">English</button><button type="button" class="press" role="radio" data-v="hi" lang="hi" data-i="lgHi">हिन्दी</button></div></div>
+    </div>
+    <div class="card s-card">
+      <button class="s-link press" id="s-rate" type="button"><span data-i="rateApp">Rate Wiz Fuel Density</span></button>
+      <button class="s-link press" id="s-feedback" type="button"><span data-i="feedback">Send feedback</span></button>
+      <button class="s-link press" id="s-policy" type="button"><span data-i="privacyPolicy">Privacy policy</span></button>
+    </div>
+    <div class="card s-card">
+      <div class="s-head"><h3 data-i="moreApps">More Wiz apps</h3><p data-i="moreAppsSub"></p></div>
+      <ul class="fams"><li><button type="button" class="fam press" data-pkg="com.wizlabs.wizdipcharts"><img src="img/family/dip.webp" width="40" height="40" alt="" loading="lazy" decoding="async"><span class="fam-t"><b>Wiz Dip Charts</b><span data-i="appDip"></span></span></button></li><li><button type="button" class="fam press" data-pkg="com.wizlabs.billbox"><img src="img/family/bill.webp" width="40" height="40" alt="" loading="lazy" decoding="async"><span class="fam-t"><b>Wiz Bill Box</b><span data-i="appBill"></span></span></button></li><li><button type="button" class="fam press" data-pkg="com.wizlabs.gpscamera"><img src="img/family/gpscam.webp" width="40" height="40" alt="" loading="lazy" decoding="async"><span class="fam-t"><b>Wiz GPS Camera</b><span data-i="appGps"></span></span></button></li><li><button type="button" class="fam press" data-pkg="com.aashi.mockgps"><img src="img/family/mock.webp" width="40" height="40" alt="" loading="lazy" decoding="async"><span class="fam-t"><b>Wiz Mock GPS</b><span data-i="appMock"></span></span></button></li><li><button type="button" class="fam press" data-pkg="com.wizlabs.pdfmaster"><img src="img/family/pdf.webp" width="40" height="40" alt="" loading="lazy" decoding="async"><span class="fam-t"><b>Wiz PDF Master</b><span data-i="appPdf"></span></span></button></li><li><button type="button" class="fam press" data-pkg="com.wizlabs.photofit"><img src="img/family/photofit.webp" width="40" height="40" alt="" loading="lazy" decoding="async"><span class="fam-t"><b>Wiz Photo Fit</b><span data-i="appFit"></span></span></button></li></ul>
+    </div>
+    <div class="card s-card s-src">
+      <h3 data-i="sSource">Source</h3>
+      <p data-i="sBased">Based on ASTM D1250 Table 53B</p>
+      <a class="s-ext" href="https://store.astm.org/d1250-80r02.html" target="_blank" rel="noopener noreferrer" data-i="sAstmLink">Open the ASTM reference</a>
+      <p class="s-s" data-i="sDisclaimer"></p>
+      <p class="s-s"><span data-i="sVersion">Version</span> <span id="s-ver"></span></p>
+    </div>
+  </div>
+</section>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="js/density-data.js"></script>
-<script src="js/density.js"></script>
-<script src="js/flo-brain.js"></script>
-<script src="js/i18n.js"></script>
-<script src="js/app.js"></script>
 </body></html>

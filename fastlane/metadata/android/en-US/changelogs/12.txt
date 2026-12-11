@@ -1,0 +1,9 @@
+Wiz Fuel Density 2.1:
+• Faster start
+• History view: today, 7 days, 30 days or all, with daily averages per fuel
+• Export readings as a CSV file (up to 500 saved)
+• New Settings: sounds (off by default), vibration, show Flo, theme, language
+• Full Hindi, with an in-app language switch
+• Last-reading widget and shortcuts for a new reading and history
+• Send feedback and More Wiz apps
+• Same Table 53B results as before

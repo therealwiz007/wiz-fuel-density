@@ -9,7 +9,8 @@
     within: 'Within ±3 kg/m³ of challan.',
     outside: 'Check with your supervisor.',
     emptyLog: 'Your readings appear here.',
-    mismatch: 'Challan looks like HSD, sample looks like MS.'
+    mismatch: 'Challan looks like HSD, sample looks like MS.',
+    inRange: 'In range. Good to record.'
   };
   // Emotion Flo settles into when nothing is happening. state: {firstOpen, hasResult, extrapolated,
   // challan:'within'|'outside'|'mismatch'|null, logCount, typing}
@@ -19,7 +20,7 @@
       if (st.challan === 'outside' || st.challan === 'mismatch') return { emotion: 'thinking', action: 'still', line: st.challan === 'mismatch' ? mismatchLine(st) : LINES.outside };
       if (st.extrapolated) return { emotion: 'worried', action: 'tilt', line: LINES.extrap };
       if (st.challan === 'within') return { emotion: 'happy', action: 'bob', line: LINES.within };
-      return { emotion: 'proud', action: 'bob', line: '' };
+      return { emotion: 'proud', action: 'bob', line: st.inRange ? LINES.inRange : '' };
     }
     if (st.typing) return { emotion: 'curious', action: 'bob', line: '' };
     if (!st.logCount) return { emotion: 'sleepy', action: 'still', line: LINES.emptyLog };
@@ -33,7 +34,7 @@
     switch (ev) {
       case 'calculate':
         if (st.extrapolated) return { emotion: 'worried', action: 'tilt', line: LINES.extrap, hold: 240 };
-        return { emotion: 'proud', action: 'bounce', line: '', hold: 300 };
+        return { emotion: 'proud', action: 'bounce', line: st.inRange ? LINES.inRange : '', hold: 300 };
       case 'challan':
         if (st.challan === 'within') return { emotion: 'happy', action: 'bounce', line: LINES.within, hold: 300 };
         if (st.challan === 'mismatch') return { emotion: 'thinking', action: 'still', line: mismatchLine(st), hold: 600 };

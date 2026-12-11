@@ -1,0 +1,7 @@
+# Startup + hot path of Wiz Fuel Density (app code only; AGP compiles this into assets/dexopt/baseline.prof).
+HSPLcom/wizlabs/fueldensity/**;->**(**)**
+HSPLcom/wizlabs/update/**;->**(**)**
+HSPLcom/wizlabs/ads/**;->**(**)**
+Lcom/wizlabs/fueldensity/**;
+Lcom/wizlabs/update/**;
+Lcom/wizlabs/ads/**;

@@ -1,1 +1,20 @@
-<resources><string name="app_name">Wiz Fuel Density</string></resources>
+<resources>
+    <string name="app_name">Wiz Fuel Density</string>
+    <string name="share_title">Share</string>
+    <string name="share_csv_title">Share readings (CSV)</string>
+    <string name="policy_title">Privacy policy</string>
+    <string name="widget_label">Last reading</string>
+    <string name="widget_desc">Your last density reading at 15 °C. Tap to open the app.</string>
+    <string name="widget_empty">No readings yet</string>
+    <string name="widget_empty_sub">Tap to calculate</string>
+    <string name="shortcut_new_short">New reading</string>
+    <string name="shortcut_new_long">New density reading</string>
+    <string name="shortcut_history_short">History</string>
+    <string name="shortcut_history_long">Reading history</string>
+    <string name="feedback_subject">Wiz Fuel Density %1$s feedback</string>
+    <string name="feedback_body">App version: %1$s\nAndroid: %2$s\nDevice: %3$s\n\nYour message:\n</string>
+    <string name="feedback_chooser">Send feedback</string>
+    <string name="feedback_copied">No mail app found. Address copied.</string>
+    <string name="fuel_ms">MS</string>
+    <string name="fuel_hsd">HSD</string>
+</resources>

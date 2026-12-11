@@ -1,5 +1,34 @@
 # Wiz Fuel Density — STATUS
 
+## 2026-12-11 - v2.1.0 (versionCode 12) branch `feat/fuel-density-2.1.0` (base main 3da350e)
+
+### Drift from the handoff
+- Update popup was the old centred dialog with Hindi lines (handoff said met); fixed by syncing wiz-update master 1.2.
+- Audit claim "Pages privacy link points to Mock GPS" was wrong: line 185 links its own policy, line 180 is a legit "More from Wiz Labs" link. No change.
+- ASTM link used target=_blank (dead in WebView); now routed through `openUrl`.
+
+### Decisions
+AGP 8.9.2 kept (one online warm-up build); profileinstaller 1.4.0 (1.4.1 uncached); lintVital excluded locally; haptics via View constants (no VIBRATE); in-range = product found, not extrapolated, no disagreement; review N=2 on copy/share; resume = last temperature; CSV ASCII footer; notifications skipped; WebView-provider warm-up not done (no measurable need); S8/S9 N/A by user rule; Hindi machine-translated; sounds generated from presets/fueldensity.json (seed fueldensity-2.1.0), not auditioned.
+
+### Results (emulator wiz35 API 35; release build debug-signed locally)
+- Install check: `versionCode=12 / versionName=2.1.0 / lastUpdateTime=2026-12-11 22:11:45` (debug install 22:09:17). 2.0.0 baseline lines were not captured (measured before the rule).
+- Tests 34/34, golden 40/40, APK 633,089 B.
+- Cold start (am start -W TotalTime): before 2.0.0 703/856/696/786 ms (median ~741); after 2.1.0 verify 877/614/714/725, speed-profile 560-658 (median ~617), final build 693-868 (median ~755). Under 1 s, but no clear emulator gain. Fully drawn 1.0-1.4 s.
+- Idle CPU 0.0 % after 20 s; jank 3.25 % (5/154) after scroll (baseline 6.67 %).
+- Contrast: ink-3 #5F716A on white 5.18, on #E8F0EC 4.46 (hint text only), #86A096 on #10211F 5.94, on #173029 5.02, #0F6B4F on white 6.49, #2ECC8F on #10211F 8.06.
+- Evidence: store-assets/PRE_PUBLISH_CHECK.md, POLICY_CHECK.md, SONNET_TO_HAIKU.md.
+
+### QA evidence (round 1)
+`store-assets/qa/2026-12-11/` (16 shots, 0.5 scale): main MS/HSD, History, CSV share sheet, Settings top/bottom, Hindi main + History, Show Flo off, font 2.0, widget, shortcuts, update card, Send feedback fallback toast, in-app policy, New reading shortcut. Install checks: release lastUpdateTime 2026-12-11 22:17:18, debug 22:22:02, both versionCode=12 versionName=2.1.0. Known cosmetic: in-app policy page status-bar clock invisible under dark system theme.
+
+### Round 2 (2026-12-11): contrast + accepted debt
+- ink-3 light changed #5F716A -> #52645C (ink-2 #4D5F58 -> #455650 to keep the hierarchy). ink-3 on light: #F3F7F5 5.83, #FFFFFF 6.29, #E8F0EC 5.43, #FFF1C9 5.60, #FFE8D1 5.31, #DBE7FF 5.06 (all >=4.5). Dark ink-3 #86A096: #0B1A17 6.37, #10211F 5.94, #173029 5.02 (all >=4.5; #22403A line colour is border only, not a text surface). Shot `store-assets/qa/2026-12-11/17-contrast-fix.png`; install check lastUpdateTime 2026-12-11 22:25:30, versionCode=12 versionName=2.1.0. Tests 34/34.
+- Accepted by Opus 2026-12-11, planned 2.2.0 (NOT DONE / NOT TESTED, logged with a fix planned): premium bar (listing/art locked by user; in-app score + rival compare), font 2.0 (WebView textZoom 100, pre-existing), 10-min memory growth, low storage, rotate mid-task, mascot 10 s recording.
+
+### NOT DONE / NOT TESTED
+Real mail draft (no mail app on emulator), review flow, API 26, landscape/tablet, TalkBack, airplane, 10-min memory, sound audition, premium-bar comparison, store assets (user rule), CI AAB and Play (Haiku).
+
+
 ## 2026-11-28 — v2.0.0 (versionCode 11) redesign (branch `redesign/wiz-fuel-density-v2.0.0`)
 
 ### Drift from the handoff (found in the repo)
