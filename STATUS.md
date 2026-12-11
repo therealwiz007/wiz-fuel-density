@@ -21,6 +21,10 @@ AGP 8.9.2 kept (one online warm-up build); profileinstaller 1.4.0 (1.4.1 uncache
 ### QA evidence (round 1)
 `store-assets/qa/2026-12-11/` (16 shots, 0.5 scale): main MS/HSD, History, CSV share sheet, Settings top/bottom, Hindi main + History, Show Flo off, font 2.0, widget, shortcuts, update card, Send feedback fallback toast, in-app policy, New reading shortcut. Install checks: release lastUpdateTime 2026-12-11 22:17:18, debug 22:22:02, both versionCode=12 versionName=2.1.0. Known cosmetic: in-app policy page status-bar clock invisible under dark system theme.
 
+### Round 2 (2026-12-11): contrast + accepted debt
+- ink-3 light changed #5F716A -> #52645C (ink-2 #4D5F58 -> #455650 to keep the hierarchy). ink-3 on light: #F3F7F5 5.83, #FFFFFF 6.29, #E8F0EC 5.43, #FFF1C9 5.60, #FFE8D1 5.31, #DBE7FF 5.06 (all >=4.5). Dark ink-3 #86A096: #0B1A17 6.37, #10211F 5.94, #173029 5.02 (all >=4.5; #22403A line colour is border only, not a text surface). Shot `store-assets/qa/2026-12-11/17-contrast-fix.png`; install check lastUpdateTime 2026-12-11 22:25:30, versionCode=12 versionName=2.1.0. Tests 34/34.
+- Accepted by Opus 2026-12-11, planned 2.2.0 (NOT DONE / NOT TESTED, logged with a fix planned): premium bar (listing/art locked by user; in-app score + rival compare), font 2.0 (WebView textZoom 100, pre-existing), 10-min memory growth, low storage, rotate mid-task, mascot 10 s recording.
+
 ### NOT DONE / NOT TESTED
 Real mail draft (no mail app on emulator), review flow, API 26, landscape/tablet, TalkBack, airplane, 10-min memory, sound audition, premium-bar comparison, store assets (user rule), CI AAB and Play (Haiku).
 

@@ -40,12 +40,15 @@ Every check in publish order. Rules live in `WIZAPPS_PLAN.md` (section in bracke
   -> **PASS**: Full release (handoff 1)
 - [x] Rows not picked: `N/A: Standard debt` and listed in the handoff + `WIZAPPS_PUBLISHED.md`; rows already met: quick re-check, `PASS` (no regression).
   -> **PASS**: S8/S9 = N/A (user rule, not built); no other rows left as debt
-- [x] **S1 Mascot** (§7): brief, ≥8 emotions with eyebrows, alive loop, ≥4 tap reactions, Brain + tests, toggle, allowed placements only; emotion sheet + 10 s recording.
-  -> **PASS**: S1 re-checked: Show Flo toggle OFF removes mascot + stops timers (screenshot s10), in-range peak line, brain tests green. NOT TESTED: new 10 s recording
-- [x] **S2 Sounds** (§8): Sound Card, pack ≤120 KB in `res/raw/`, `WizFeel`, Sounds switch (pro apps start OFF), silent = no sound, never on ordinary taps.
-  -> **PASS**: Sound Card in PUBLISHED §3 -> sound-kit/presets/fueldensity.json, 16 files 76 KB in res/raw, WizFeel.java, Sounds default OFF, silent/vibrate = no sound (code), shipped via bridge. NOT TESTED: audible audition (headless emulator); seed fueldensity-2.1.0 kept
-- [x] **S2h Haptics** (§8): every slot + primary action on the impact frame; Vibration switch ON; works with Sounds OFF; legacy `Haptics.kt`/`Feedback.kt` gone.
-  -> **PASS (code) / NOT TESTED (feel)**: View haptic constants (no VIBRATE needed), work with Sounds OFF, Vibration switch ON by default; navigator.vibrate + KEYBOARD_TAP-only path replaced by WizFeel
+- [ ] **S1 Mascot** (§7): brief, ≥8 emotions with eyebrows, alive loop, ≥4 tap reactions, Brain + tests, toggle, allowed placements only; emotion sheet + 10 s recording.
+  -> **PASS**: S1 re-checked: Show Flo toggle OFF removes mascot + stops timers (screenshot s10), in-range peak line, brain tests green.
+  -> **NOT TESTED**: new 10 s recording
+- [ ] **S2 Sounds** (§8): Sound Card, pack ≤120 KB in `res/raw/`, `WizFeel`, Sounds switch (pro apps start OFF), silent = no sound, never on ordinary taps.
+  -> **PASS**: Sound Card in PUBLISHED §3 -> sound-kit/presets/fueldensity.json, 16 files 76 KB in res/raw, WizFeel.java, Sounds default OFF, silent/vibrate = no sound (code), shipped via bridge.
+  -> **NOT TESTED**: audible audition (headless emulator); seed fueldensity-2.1.0 kept
+- [ ] **S2h Haptics** (§8): every slot + primary action on the impact frame; Vibration switch ON; works with Sounds OFF; legacy `Haptics.kt`/`Feedback.kt` gone.
+  -> **PASS**: View haptic constants (no VIBRATE needed), work with Sounds OFF, Vibration switch ON by default; navigator.vibrate + KEYBOARD_TAP-only path replaced by WizFeel (code path)
+  -> **NOT TESTED**: on-device feel / full flow (see STATUS.md)
 - [x] **S3 Colour** (§5.3a, §9): primary fits the job (reason logged), accent only for the main action, semantic colours apart, tinted neutrals, 70/20/10.
   -> **PASS**: tokens unchanged (fuel code colours kept); contrast of new pairs in STATUS.md (one pair 4.46:1 ink-3 on field is used only for non-essential hint text? see STATUS)
 - [x] **S4 Design** (§5): steps 4–6 pass.
@@ -54,28 +57,33 @@ Every check in publish order. Rules live in `WIZAPPS_PLAN.md` (section in bracke
   -> **PASS**: EdgeToEdge unchanged; deprecated-flag grep = 0 in app/src; new views fixed-position inside inset-padded WebView
 - [x] **S6a Update popup wiring** (§10): synced from the `wiz-update` master (no hand edits); INTERNET + ACCESS_NETWORK_STATE; `WizUpdate(activity, host, BuildConfig.DEBUG)` after `setContent`, lifecycle forwarded; host gives `UpdatePalette` from app tokens, `mayPromptNow()`, `appName()`, `barBottomOffsetPx()`.
   -> **PASS**: synced from master (wiz-update 1.2); host palette/mayPromptNow (not with a view open)/appName/barBottomOffsetPx; WizUpdate created after first frame
-- [x] **S6b Update popup look + timing** (§10), tested with `--ei wiz_fake_update 99 --ez wiz_fake_reset true`: slim bottom card on **home only** (never a centred dialog), **English text only in every locale**, Later + accent Update; never over the primary action; hidden with keyboard/sheet/task; once per process, Later = 72 h quiet, max 1/day; FLEXIBLE only; "Restart to finish" bar at a calm moment; light TICK; QA screenshot.
-  -> **PASS**: fake update on debug build shows the slim bottom card, English only (screenshot u2); previously centred dialog + Hindi lines (drift, fixed by sync). NOT TESTED: Later/72 h, restart bar
-- [x] **S6c Rating** (§10): FakeReviewManager fires ~600 ms after a success moment; never first run, mid-task or with the update card; gates (3 days, N successes per the handoff tier: 5 daily-use / 2 now-and-then, 3 active days, 30-day gap since the last request, no per-install cap); tier + success moment logged in `STATUS.md`; no pre-question or star wording; "Rate <App>" row; "Send feedback" row under it opens a mail draft (subject with version, body = app/Android version + device model only) and falls back to copy-address + toast with no mail app.
-  -> **PASS (code) / NOT TESTED (flow)**: tier now-and-then N=2 successes (result copied or shared), 3 active days, 600 ms delay, FakeReviewManager in debug; Rate row + Send feedback row in Settings (feedback: mailto, copy-address fallback). NOT TESTED: mail draft + review sheet on emulator
+- [ ] **S6b Update popup look + timing** (§10), tested with `--ei wiz_fake_update 99 --ez wiz_fake_reset true`: slim bottom card on **home only** (never a centred dialog), **English text only in every locale**, Later + accent Update; never over the primary action; hidden with keyboard/sheet/task; once per process, Later = 72 h quiet, max 1/day; FLEXIBLE only; "Restart to finish" bar at a calm moment; light TICK; QA screenshot.
+  -> **PASS**: fake update on debug build shows the slim bottom card, English only (screenshot u2); previously centred dialog + Hindi lines (drift, fixed by sync).
+  -> **NOT TESTED**: Later/72 h, restart bar
+- [ ] **S6c Rating** (§10): FakeReviewManager fires ~600 ms after a success moment; never first run, mid-task or with the update card; gates (3 days, N successes per the handoff tier: 5 daily-use / 2 now-and-then, 3 active days, 30-day gap since the last request, no per-install cap); tier + success moment logged in `STATUS.md`; no pre-question or star wording; "Rate <App>" row; "Send feedback" row under it opens a mail draft (subject with version, body = app/Android version + device model only) and falls back to copy-address + toast with no mail app.
+  -> **PASS**: tier now-and-then N=2 successes (result copied or shared), 3 active days, 600 ms delay, FakeReviewManager in debug; Rate row + Send feedback row in Settings (feedback: mailto, copy-address fallback). (code path)
+  -> **NOT TESTED**: on-device feel / full flow (see STATUS.md)
 - [x] **S7 Ads-ready** (§11, not Auto Tap): stub synced, `ENABLED=false`, `AdsSetupTest` green, ad-SDK grep = 0, AD_ID removed, no "no ads/offline" claims, no-ad screens listed.
   -> **PASS**: AdsSdkFreeTest/AdGateJavaTest green, ad grep = 0, AD_ID removed, ads OFF; Settings/History are no-ad screens (no slots)
 - [x] **S8** icon/label/title → step 7 · **S9** ASO + art → steps 8–9 · **S10** version/privacy → steps 1, 10.
   -> **N/A**: S8/S9 user rule; S10 = steps 1 and 10
 - [x] **S11 Retention** (§12.5): chosen subset of widget, shortcuts, one opt-in useful notification, resume, progress works; skipped ones have a reason.
   -> **PASS**: widget (RemoteViews) 'Last reading' added on emulator launcher and shows MS 754.9 kg/m3 (w6); static shortcuts New reading + History (History deep link PASS s11/f1); resume = last temperature prefilled (PASS); notifications skipped by handoff
-- [x] **S12 Share + family** (§12.6): share card at the peak moment with referrer-tagged Play link; App Links verified (if shareable items); "More Wiz apps" row lists live apps.
-  -> **PASS**: share text + Share today end with 'Made with Wiz Fuel Density' + referrer link; More Wiz apps (Dip Charts first) in Settings, opens Play via allow-listed packages. NOT TESTED: tap through to Play (no Play on emulator tested)
+- [ ] **S12 Share + family** (§12.6): share card at the peak moment with referrer-tagged Play link; App Links verified (if shareable items); "More Wiz apps" row lists live apps.
+  -> **PASS**: share text + Share today end with 'Made with Wiz Fuel Density' + referrer link; More Wiz apps (Dip Charts first) in Settings, opens Play via allow-listed packages.
+  -> **NOT TESTED**: tap through to Play (no Play on emulator tested)
 
 ## Step 4. Gates + premium bar (§5.1, §5.2)
-- [x] Core result ≤3 taps / ≤10 s (recording); cold start <1 s (median of 3); idle CPU ≤1 % (≤3 % mascot); no memory growth 10 min; jank <5 %.
-  -> **PASS/FAIL**: cold start 0.75 s (<1 s) but NOT improved on emulator (see STATUS); idle CPU 0.0 % after 20 s; jank 3.25 % after scroll; core result 3 taps. NOT TESTED: 10 min memory growth; recording
+- [ ] Core result ≤3 taps / ≤10 s (recording); cold start <1 s (median of 3); idle CPU ≤1 % (≤3 % mascot); no memory growth 10 min; jank <5 %.
+  -> **PASS**: cold start under 1 s: release median about 755 ms (final build 693/728/751/755/774/793/826/837/868 ms; 2.0.0 baseline median about 741 ms, so no gain on the emulator); idle CPU 0.0 % after 20 s; jank 3.25 %; core result in 3 taps
+  -> **NOT TESTED**: 10 min memory growth, mascot 10 s recording (accepted by Opus 2026-12-11, planned 2.2.0)
 - [x] Contrast via `_build/check-contrast.py` for every token pair, light + dark (text ≥4.5:1, large/icons/edges ≥3:1), in `STATUS.md`.
   -> **PASS**: new pairs checked (STATUS.md)
-- [x] Targets ≥48 dp, ≥8 dp apart; font 1.3 usable, 2.0 no clipped primary text.
-  -> **PASS**: targets >=44-52 px chips/48 px rows; NOT DONE: font 2.0 (WebView setTextZoom(100) by design, system font scale does not apply; pre-existing)
+- [ ] Targets ≥48 dp, ≥8 dp apart; font 1.3 usable, 2.0 no clipped primary text.
+  -> **PASS**: targets >=44-52 px chips/48 px rows;
+  -> **NOT DONE**: font 2.0 (WebView textZoom 100, pre-existing; fix planned 2.2.0)
 - [ ] **Premium bar:** `store-assets/qa/premium-bar.png` (shot 1 + home, light/dark, vs top 3 rivals), score ≥9/10 in `STATUS.md`.
-  -> **NOT DONE**: premium-bar rival comparison (no store research in this run); score not claimed
+  -> **NOT DONE**: premium bar (listing/art locked by user; in-app score + rival compare planned 2.2.0, accepted by Opus 2026-12-11)
 - [x] 6-group audit clean.
   -> **PASS**: audit done informally; no failures found beyond the notes in STATUS.md
 
@@ -83,7 +91,7 @@ Every check in publish order. Rules live in `WIZAPPS_PLAN.md` (section in bracke
 - [x] Per screen: goal · feeling · first-noticed in the handoff; one dominant button in the thumb zone; top bar back + ≤3 icons.
   -> **PASS**: goal/feeling/first-noticed for History and Settings in STATUS.md
 - [x] Type scale + weights, values bigger than labels, opacity hierarchy, 4/8 dp spacing, tinted surfaces + hairlines, glass/blur only where allowed.
-  -> **PASS (visual QA shots s3, s8, s9)**:
+  -> **PASS**:
 - [x] One peak moment + a designed ending; first-run / returning / power stages; search never blank; chips over typing; timelines for status; skeleton/progress; feedback <100 ms.
   -> **PASS**: peak = in-range line + sound + haptic; first-run/returning (temperature resume)
 - [x] Forms (keyboard type, persistent labels, autofill, inline fix, IME next); Material conventions (FAB, bottom nav, snackbar, dialogs).
@@ -96,8 +104,9 @@ Every check in publish order. Rules live in `WIZAPPS_PLAN.md` (section in bracke
 ## Step 6. Words + localisation (§5.5, §5.6)
 - [x] Error / permission / empty templates; verb-first buttons ≤2 words.
   -> **PASS**: kind error/empty copy in i18n; buttons verb-first
-- [x] No hard-coded strings; plurals; every shipped locale translated (machine translation marked); RTL; `en-XA` + `ar-XB`; locale-aware numbers/dates/currency.
-  -> **PASS**: node test proves EN/HI key parity and that every data-i/t() key exists; Hindi machine-translated, not native-reviewed. NOT TESTED: en-XA/ar-XB pseudo-locales, RTL
+- [ ] No hard-coded strings; plurals; every shipped locale translated (machine translation marked); RTL; `en-XA` + `ar-XB`; locale-aware numbers/dates/currency.
+  -> **PASS**: node test proves EN/HI key parity and that every data-i/t() key exists; Hindi machine-translated, not native-reviewed.
+  -> **NOT TESTED**: en-XA/ar-XB pseudo-locales, RTL
 
 ## Step 7. Brand + reference look (§9)
 - [x] Label ≤12, no "Wiz" (except Dip Charts, Fuel Density); title "Wiz <App>: <keyword>" ≤30; About "Wiz <App>" + version; wordmark on splash/About/feature graphic.
@@ -129,7 +138,7 @@ Every check in publish order. Rules live in `WIZAPPS_PLAN.md` (section in bracke
 
 ## Step 10. Privacy + Play forms (§13.1)
 - [x] Policy in root + assets + public Pages, matching the code; permissions diff; declarations text for sensitive permissions.
-  -> **PASS (repo)**: privacy-policy.html/.md + in-app copy updated (CSV export on device, 500 readings, settings, widget, Send feedback mail draft); Pages publish happens on merge. Permissions diff: none added (INTERNET + ACCESS_NETWORK_STATE as before; no VIBRATE). New: FileProvider (not exported), widget receiver, <queries> mailto
+  -> **PASS**: privacy-policy.html/.md + in-app copy updated (CSV export on device, 500 readings, settings, widget, Send feedback mail draft); Pages publish happens on merge. Permissions diff: none added (INTERNET + ACCESS_NETWORK_STATE as before; no VIBRATE). New: FileProvider (not exported), widget receiver, <queries> mailto
 - [ ] Data safety from the code (never invented); Ads = No, Advertising ID = No, app access, IARC, audience, AI assets, category, contact; Atmoscapia credit if AI Music used.
   -> **NOT DONE**: Haiku (Data safety unchanged: no data collected; CSV stays on device until user shares)
 
@@ -137,7 +146,8 @@ Every check in publish order. Rules live in `WIZAPPS_PLAN.md` (section in bracke
 - [x] All tests green (frozen maths byte-identical); engines + Brain tested; matrix (phones, tablet if relevant, API 26 + 35, light/dark, font, RTL, pseudo-locales, reduce motion, edge-to-edge); widget/shortcuts/share card when built.
   -> **PASS**: 34/34 incl. golden 40/40 byte-identical, boundaries, CSV golden, settings persistence, Flo brain
 - [ ] Unhappy paths (airplane, each permission denied, empty, rotate mid-task, background/foreground, low storage); regression list filled; QA shots dated.
-  -> **NOT TESTED**: airplane, rotate mid-task, low storage. PASS: empty history, back handling (system Back closes views), background/foreground
+  -> **NOT TESTED**: airplane mode, rotate mid-task, low storage (accepted by Opus 2026-12-11, planned 2.2.0)
+  -> **PASS**: empty history, back handling (system Back closes views), background/foreground
 - [x] Nothing fabricated; phone-only checks NOT TESTED without a phone on adb.
   -> **PASS**: phone-only items listed as NOT TESTED; no fabrication
 
@@ -167,6 +177,9 @@ Every check in publish order. Rules live in `WIZAPPS_PLAN.md` (section in bracke
 - 2026-12-05: plan optimised for millions of installs: S11 retention, S12 share + family, premium bar, Wiz Kit, read map, niche ≥15/20, large screens, LiveOps + A/B; lines shortened to pointers; section numbers updated.
 - 2026-12-05: S6c rating: 30-day gap, per-app success tier (5 / 2), "Send feedback" row. Step 3 tiered (Full release = all rows, regular update = 1–3 rows + S10, debt forces a Full after 3). Step 13 KPI pull by Haiku every 7 days.
 
+
+## Round 2 (2026-12-11)
+- Contrast fixed: light ink-3 #5F716A -> #52645C, ink-2 #4D5F58 -> #455650. Install check before the shot: `versionCode=12 / versionName=2.1.0 / lastUpdateTime=2026-12-11 22:25:30`. Shot: `store-assets/qa/2026-12-11/17-contrast-fix.png` (light theme, ink-3 text). Tests 34/34, release APK 633,065 B.
 
 ## Round 1 evidence (2026-12-11, files in `store-assets/qa/2026-12-11/`)
 - 00-home, 01-main-ms-inrange (MS 754.9 + "In range. Good to record."), 02-main-hsd-dark (HSD 844.3), 03-history (chips + MS/HSD averages), 04-csv-share-sheet (wiz-fuel-density-2026-12-11.csv), 05-settings-top, 06-settings-bottom (More Wiz apps, Dip Charts first; ASTM link; Version 2.1.0 (12)), 09-hindi-main, 10-hindi-history, 11-show-flo-off, 12-font2-history, 13-shortcut-new-reading (via real launcher shortcut; density field focused, temperature 28.5 resumed), 14-widget-home (HSD 844.3 kg/m3), 15-shortcuts-longpress ("New density reading", "Reading history"), 16-update-card.

@@ -1,7 +1,7 @@
 /* Wiz Fuel Density 2.0 · "Forecourt Green". Tokens from the handoff §10; motion from the WizMotion kit. */
 :root{
   --bg:#F3F7F5;--surface:#FFFFFF;--field:#E8F0EC;--line:#D6E3DD;--accent:#E0A000;--accent-ink:#1A1200;--green:#0F6B4F;
-  --ink:#0F1A17;--ink-2:#4D5F58;--ink-3:#5F716A;--warn:#B45309;--bad:#C62828;--good:#0F6B4F;--mercury:#E4572E;
+  --ink:#0F1A17;--ink-2:#455650;--ink-3:#52645C;--warn:#B45309;--bad:#C62828;--good:#0F6B4F;--mercury:#E4572E;
   --ms:#E8780C;--ms-soft:#FFE8D1;--hsd:#1D4ED8;--hsd-soft:#DBE7FF;--accent-soft:#FFF1C9;--prod-soft:var(--field);
   --glass:rgba(15,26,23,.30);--glass-bg:rgba(15,107,79,.05);--float:#FFFFFF;--flo-glass:rgba(255,255,255,.92);
   --shadow:0 1px 2px rgba(15,26,23,.05),0 8px 24px rgba(15,107,79,.07);
