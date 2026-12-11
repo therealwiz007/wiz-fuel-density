@@ -146,7 +146,6 @@ function calculate() {
   heroSync(true);
   addToLog(last);
   saveLast(last);
-  wizEvent('calc');
   dismissIntro();
   lastLine = '';
   floReact('calculate');
@@ -317,7 +316,7 @@ $('copy-result').addEventListener('click', async () => {
   showToast(ok ? t('copied') + ' ' + last.shown.toFixed(1) : t('copyNo'), ok);
   if (ok) { const b = $('copy-result'); b.classList.add('done'); haptic(); clearTimeout(b._t); b._t = setTimeout(() => b.classList.remove('done'), 1400); wizEvent('copy'); floReact('copy'); }
 });
-$('share-result').addEventListener('click', () => { if (last) { haptic(); shareText(resultText(last) + shareFooter(), t('shareTitle')); } });
+$('share-result').addEventListener('click', () => { if (last) { haptic(); shareText(resultText(last) + shareFooter(), t('shareTitle')); wizEvent('share'); } });
 // Next reading: keep the temperature, clear density, ready for the next sample.
 $('next').addEventListener('click', () => {
   $('dens').value = ''; $('challan').value = ''; clearResult('readyNext'); validate(); $('dens').focus(); haptic(); wizEvent('next'); floReact('next');

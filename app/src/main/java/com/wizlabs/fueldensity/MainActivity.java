@@ -49,9 +49,9 @@ import java.util.Collections;
 
 public class MainActivity extends ComponentActivity {
     private static final String SCREEN = "main";
-    // In-app review thresholds (plan 2.6): 15 calculations on 4 or more active days.
-    private static final int REVIEW_MIN_EVENTS = 15;
-    private static final int REVIEW_MIN_DAYS = 4;
+    // In-app review (PLAN §10, now-and-then tier): N = 2 successes (a result copied or shared) on 3 or more active days.
+    private static final int REVIEW_MIN_EVENTS = 2;
+    private static final int REVIEW_MIN_DAYS = 3;
 
     private WebView web;
     private FrameLayout adContainer;
@@ -62,6 +62,7 @@ public class MainActivity extends ComponentActivity {
     private boolean bannerLoaded;
     private boolean pageReady;
     private boolean extrasStarted;
+    private boolean viewOpen;
     private WizFeel feelEngine;
     private String pendingView;
     private final OnBackPressedCallback backCallback = new OnBackPressedCallback(false) {
@@ -137,7 +138,7 @@ public class MainActivity extends ComponentActivity {
             @JavascriptInterface public boolean feedback() { return sendFeedback(); }
             @JavascriptInterface public String version() { return BuildConfig.VERSION_NAME + " (" + BuildConfig.VERSION_CODE + ")"; }
             // Back closes the page's History / Settings views while one is open.
-            @JavascriptInterface public void backState(boolean open) { runOnUiThread(() -> backCallback.setEnabled(open)); }
+            @JavascriptInterface public void backState(boolean open) { runOnUiThread(() -> { viewOpen = open; backCallback.setEnabled(open); if (open && update != null) update.hideCard(); }); }
             // Launcher shortcut / widget target: "history" or "new", read once at start.
             @JavascriptInterface public String initialView() { String v = pendingView; pendingView = null; return v == null ? "" : v; }
             // System share sheet for plain text (a reading, today's shift log, the app link).
@@ -152,8 +153,10 @@ public class MainActivity extends ComponentActivity {
             // Use events for the review prompt. Only these three fixed names are accepted.
             @JavascriptInterface public void event(String name) {
                 if ("ready".equals(name)) runOnUiThread(MainActivity.this::reportFullyDrawn);
-                else if ("calc".equals(name)) WizReview.event(getApplicationContext(), "calc");
-                else if ("copy".equals(name) || "next".equals(name)) runOnUiThread(MainActivity.this::maybeAskReview);
+                else if ("copy".equals(name) || "share".equals(name)) {
+                    WizReview.event(getApplicationContext(), name);
+                    runOnUiThread(() -> { if (web != null) web.postDelayed(MainActivity.this::maybeAskReview, 600); });   // ~600 ms after the success
+                }
             }
             // Opens this app's own Play listing. Takes nothing from the page.
             @JavascriptInterface public void openListing() { runOnUiThread(MainActivity.this::openListingNow); }
@@ -189,7 +192,7 @@ public class MainActivity extends ComponentActivity {
                         ? new UpdatePalette(0xFF10211F, 0xFF22403A, 0xFFECF5F1, 0xFF9DB3AA, 0xFFFFB300, 0xFF1A1200, 22)
                         : new UpdatePalette(0xFFFFFFFF, 0xFFD6E3DD, 0xFF0F1A17, 0xFF4D5F58, 0xFFE0A000, 0xFF1A1200, 22);
             }
-            @Override public boolean mayPromptNow() { return imeBottom == 0; }   // not while typing
+            @Override public boolean mayPromptNow() { return imeBottom == 0 && !viewOpen; }   // home only: not while typing or in History / Settings
             @Override public String appName() { return getString(R.string.app_name); }
             @Override public String restartNote() { return null; }
             @Override public int barBottomOffsetPx() {
@@ -201,7 +204,8 @@ public class MainActivity extends ComponentActivity {
     }
 
     private void maybeAskReview() {
-        WizReview.maybeAsk(this, REVIEW_MIN_EVENTS, REVIEW_MIN_DAYS, WizUpdate.wasShownThisProcess());
+        if (viewOpen) return;   // never over Settings / History
+        WizReview.maybeAsk(this, REVIEW_MIN_EVENTS, REVIEW_MIN_DAYS, WizUpdate.wasShownThisProcess(), BuildConfig.DEBUG);
     }
 
     private void readView(Intent i) {
