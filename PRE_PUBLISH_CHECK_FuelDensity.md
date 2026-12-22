@@ -9,7 +9,8 @@ Install check (dumpsys): `versionCode=13 / versionName=2.1.1` after every instal
 | 3 | APK dexdump callers of setStatusBarColor / setNavigationBarColor / DividerColor / SHORT_EDGES / EdgeToEdge | PASS | 0 hits in app code; only androidx.core compat internals call setDecorFitsSystemWindows / getSystemWindowInset* (library-internal, same as PDF Master pilot) |
 | 4 | Theme attrs statusBarColor / navigationBarColor / windowTranslucent* | PASS | grep res = 0 |
 | 5 | Update card inset (master UpdateUi, WindowInsetsCompat, no getSystemWindowInsetBottom in app source) | PASS | cards clear the bar with 3-button and gesture nav (shots) |
-| 6 | Insets on screens: light/dark, gesture + 3-button, keyboard open | PASS | shots in qa/2026-12-23 |
+| 6 | Insets on main screen: light/dark, gesture + 3-button, keyboard open | PASS | shots in qa/2026-12-23 |
+| 6b | In-app privacy policy page (PolicyActivity, same helper + insets code) visual check | NOT TESTED | activity not exported, not reached on the emulator this run |
 | 7 | Unit tests | PASS | 34 unit tests green (golden 40/40 byte-identical inside DensityTableTest) |
 | 8 | Release build (R8 minify + shrinkResources) | PASS | assembleRelease OK, unsigned APK 632,213 B; lintVital skipped offline (lint-gradle not cached) |
 | 9 | No new permission | PASS | manifest untouched |
