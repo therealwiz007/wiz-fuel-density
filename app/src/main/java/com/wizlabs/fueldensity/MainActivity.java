@@ -27,8 +27,6 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.activity.ComponentActivity;
-import androidx.activity.EdgeToEdge;
-import androidx.activity.SystemBarStyle;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -74,7 +72,7 @@ public class MainActivity extends ComponentActivity {
         }
     };
     private static final String ASTM_URL = "https://store.astm.org/";
-    private static final String FEEDBACK_TO = "blazewizofficial@gmail.com";
+    private static final String FEEDBACK_TO = "valvetecho77@gmail.com";
     // House links (More Wiz apps). Anything else the page asks for is ignored.
     private static final Set<String> FAMILY = new HashSet<>(Arrays.asList("com.wizlabs.wizdipcharts", "com.wizlabs.billbox",
             "com.wizlabs.gpscamera", "com.aashi.mockgps", "com.wizlabs.pdfmaster", "com.wizlabs.photofit"));
@@ -82,7 +80,7 @@ public class MainActivity extends ComponentActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         // Edge-to-edge for every Android version; bar icon colours follow the page theme (applyColors).
-        EdgeToEdge.enable(this);
+        WizEdgeToEdge.apply(this, (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES);
         super.onCreate(savedInstanceState);
         feelEngine = new WizFeel(this);
         getOnBackPressedDispatcher().addCallback(this, backCallback);
@@ -366,10 +364,8 @@ public class MainActivity extends ComponentActivity {
         web.setBackgroundColor(bg);
         if (adContainer != null) adContainer.setBackgroundColor(bg);
         getWindow().getDecorView().setBackgroundColor(bg);
-        // Transparent bars; icon colour (light icons on dark, dark icons on light) follows the page theme.
-        SystemBarStyle style = dark ? SystemBarStyle.dark(Color.TRANSPARENT)
-                : SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT);
-        EdgeToEdge.enable(this, style, style);
+        // Icon colour (light icons on dark, dark icons on light) follows the page theme.
+        WizEdgeToEdge.apply(this, dark);
     }
 
     @Override public void onConfigurationChanged(Configuration c) {

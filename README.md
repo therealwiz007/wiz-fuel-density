@@ -2,9 +2,10 @@
 
 Android utility for converting observed fuel density to reference density at 15 °C using the bundled reference table. Package ID: `com.wizlabs.fueldensity`.
 
-Version: 2.1.0 (12)
+Version: 2.1.1 (13)
 
 ## Changelog
+- **2.1.1 (13)** - display fixes: edge-to-edge via the Wiz helper (no deprecated bar APIs), update card inset without the deprecated getter, in-app contact email now valvetecho77@gmail.com. No calculation, listing, icon or name change.
 - **2.1.0 (12)** - speed (ads/update start after the first frame, font split into `css/font.css`, deferred scripts, baseline profile, `reportFullyDrawn`); History view (Today / 7 days / 30 days / All, fuel filter, per-day averages per fuel) with CSV export through the share sheet; log up to 500 readings; Settings (Sounds default off, Vibration, Show Flo, Theme, Language System/English/Hindi, Rate, Send feedback, Privacy policy in-app, More Wiz apps); WizFeel sounds + haptics (generated pack, `res/raw/sfx_*`); full Hindi; in-range peak moment for Flo; last-reading widget and launcher shortcuts; share text ends with a referrer-tagged Play link. Table 53B results unchanged (40-pair golden test). No listing, icon or name change.
 - **2.0.0 (11)** — visual redesign "Forecourt Green" (page split into `index.html`, `css/app.css`, `js/*`; Inter bundled as a data URI); mascot Flo (inline SVG + CSS, brain in `js/flo-brain.js`); fuel colour code (700–799 kg/m³ MS orange, 800–899 HSD blue); log grouped by day with Share today and MS/HSD filter; optional tanker challan check (±3 kg/m³); Hindi labels on Hindi phones; native share sheet; ad SDK and UMP removed (wiz-ads 0.3 `--no-sdk`); `EdgeToEdge.enable` with no deprecated bar APIs. Table 53B results unchanged (40-pair golden test). No listing, icon or name change.
 - 1.7 (10) — Play warning fixes (fragment 1.8.9, edge-to-edge compat APIs).
