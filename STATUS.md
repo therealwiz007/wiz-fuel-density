@@ -79,3 +79,10 @@ Real mail draft (no mail app on emulator), review flow, API 26, landscape/tablet
 | Date | Installs (dashboard) | Install base | Crash rate | ANR rate | Avg rating | Source / gaps |
 |---|---|---|---|---|---|---|
 | 2026-12-06 | 277 | 89.6% | n/a | n/a | 5.00 | Play dashboard cards, last 28 d; crash/ANR shown as no data. Not read: 7-day stats, store performance, rating count, 1-3 star, D1/D7/D30, utm share |
+
+## KPIs 2026-12-22 (Haiku pull)
+
+| Date | Production (live) | Alpha / closed | Review / publishing | Installs 28 d (card) | Device acq. 28 d | Conversion 90 d | Avg rating | Crash | ANR | Vitals recs | Gaps |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-22 | 12 (2.1.0) 100 % since Dec 13, install base 83.51 % | Closed testing 7 (1.4) 0.00 % | no unpublished changes | 380 | 484 (+284 %) | 47.15 % | 4.75 | 0.00 % | 0.00 % (vitals) | 2: edge-to-edge display / R8 | MAU 448 |
+
