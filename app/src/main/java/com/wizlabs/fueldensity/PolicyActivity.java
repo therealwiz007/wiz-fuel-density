@@ -11,7 +11,6 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
 import androidx.activity.ComponentActivity;
-import androidx.activity.EdgeToEdge;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -19,7 +18,7 @@ import androidx.core.view.WindowInsetsCompat;
 /** Shows the bundled privacy policy inside the app (no JavaScript, no network). Links open in the browser. */
 public class PolicyActivity extends ComponentActivity {
     @Override protected void onCreate(Bundle b) {
-        EdgeToEdge.enable(this);
+        WizEdgeToEdge.apply(this, (getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES);
         super.onCreate(b);
         setTitle(R.string.policy_title);
         WebView w = new WebView(this);

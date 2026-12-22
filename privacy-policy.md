@@ -24,6 +24,6 @@ Because history is stored locally, protect access to your device. No method of e
 Changes to this policy
 This policy may be updated if the app's features or data practices change. The latest version will be published at this URL.
 Contact
-For privacy questions, email blazewizofficial@gmail.com.
+For privacy questions, email valvetecho77@gmail.com.
 
 Change log: 11 December 2026, added CSV export of the history (stays on the device until you share it), settings, the last-reading widget and Send feedback; 16 November 2026, added Internet permission, Google Play updates and backup. Previous version: 29 October 2026.

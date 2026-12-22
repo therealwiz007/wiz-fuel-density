@@ -1,5 +1,12 @@
 # Wiz Fuel Density — STATUS
 
+## 2026-12-23 - v2.1.1 (versionCode 13) branch fix/fuel-density-2.1.1 (base main 6e6d402), app-side only
+
+- Done: WizEdgeToEdge.java (Java twin of the PDF Master helper) replaces EdgeToEdge.enable in MainActivity and PolicyActivity; master wiz-update UpdateUi fixed (WindowInsetsCompat, no getSystemWindowInsetBottom) and copied here and to Dip Charts only; in-app contact email, privacy policy copies (app assets, root html/md) and landing pages now valvetecho77@gmail.com.
+- Kept: setTextZoom(100) (Opus review), all maths (34 unit tests incl. 40-pair golden, green), R8 settings, no new permission. HARD LOCK respected: fastlane diff = changelogs/13.txt only; store-assets untouched (custom-listing file left untracked); store-assets/POLICY_CHECK.md still names the old email (locked, historic).
+- Emulator wiz35 API 35 debug: dumpsys versionCode=13 versionName=2.1.1 (lastUpdateTime 2026-12-23 02:24:57); light/dark, gesture + 3-button, keyboard, fake update card clears the bar. Shots qa/2026-12-23/ (outside locked store-assets). NOT TESTED: API 26-29, TalkBack, tablet. Checklist: PRE_PUBLISH_CHECK_FuelDensity.md.
+- Decision: lintVitalRelease skipped offline (lint-gradle not cached).
+
 ## 2026-12-11 - v2.1.0 (versionCode 12) branch `feat/fuel-density-2.1.0` (base main 3da350e)
 
 ### Drift from the handoff
@@ -79,3 +86,10 @@ Real mail draft (no mail app on emulator), review flow, API 26, landscape/tablet
 | Date | Installs (dashboard) | Install base | Crash rate | ANR rate | Avg rating | Source / gaps |
 |---|---|---|---|---|---|---|
 | 2026-12-06 | 277 | 89.6% | n/a | n/a | 5.00 | Play dashboard cards, last 28 d; crash/ANR shown as no data. Not read: 7-day stats, store performance, rating count, 1-3 star, D1/D7/D30, utm share |
+
+## KPIs 2026-12-22 (Haiku pull)
+
+| Date | Production (live) | Alpha / closed | Review / publishing | Installs 28 d (card) | Device acq. 28 d | Conversion 90 d | Avg rating | Crash | ANR | Vitals recs | Gaps |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-22 | 12 (2.1.0) 100 % since Dec 13, install base 83.51 % | Closed testing 7 (1.4) 0.00 % | no unpublished changes | 380 | 484 (+284 %) | 47.15 % | 4.75 | 0.00 % | 0.00 % (vitals) | 2: edge-to-edge display / R8 | MAU 448 |
+
