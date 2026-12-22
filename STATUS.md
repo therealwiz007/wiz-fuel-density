@@ -1,5 +1,12 @@
 # Wiz Fuel Density — STATUS
 
+## 2026-12-23 - v2.1.1 (versionCode 13) branch fix/fuel-density-2.1.1 (base main 6e6d402), app-side only
+
+- Done: WizEdgeToEdge.java (Java twin of the PDF Master helper) replaces EdgeToEdge.enable in MainActivity and PolicyActivity; master wiz-update UpdateUi fixed (WindowInsetsCompat, no getSystemWindowInsetBottom) and copied here and to Dip Charts only; in-app contact email, privacy policy copies (app assets, root html/md) and landing pages now valvetecho77@gmail.com.
+- Kept: setTextZoom(100) (Opus review), all maths (34 unit tests incl. 40-pair golden, green), R8 settings, no new permission. HARD LOCK respected: fastlane diff = changelogs/13.txt only; store-assets untouched (custom-listing file left untracked); store-assets/POLICY_CHECK.md still names the old email (locked, historic).
+- Emulator wiz35 API 35 debug: dumpsys versionCode=13 versionName=2.1.1 (lastUpdateTime 2026-12-23 02:24:57); light/dark, gesture + 3-button, keyboard, fake update card clears the bar. Shots qa/2026-12-23/ (outside locked store-assets). NOT TESTED: API 26-29, TalkBack, tablet. Checklist: PRE_PUBLISH_CHECK_FuelDensity.md.
+- Decision: lintVitalRelease skipped offline (lint-gradle not cached).
+
 ## 2026-12-11 - v2.1.0 (versionCode 12) branch `feat/fuel-density-2.1.0` (base main 3da350e)
 
 ### Drift from the handoff
